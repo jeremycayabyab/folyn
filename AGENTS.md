@@ -1,0 +1,43 @@
+# AGENTS.md — Multi-Tenant Portfolio Engine (Developers & Builders)
+
+Engineering rules and guardrails for AI coding agents and contributors working in this repository.
+
+## 1. Project & Constraints
+- **Product:** Multi-tenant portfolio & resume platform built for developers and builders (`/u/[username]` public sites, `/dashboard` owner CMS, `/dashboard/preview` draft preview) — developer-first UX (optional GitHub repo import) backed by a universal data model.
+- **No AI/LLM APIs:** The application itself must never call AI or LLM APIs.
+- **Hard Budget ($0/month):** Free-tier services only (Supabase Free Tier + Vercel Hobby + GitHub OAuth/public REST API). Do not introduce paid SaaS dependencies.
+- **Package Manager:** `pnpm` is locked. Never use `npm` or `yarn` to install packages or run scripts.
+- **Milestone Discipline:** Follow `docs/MILESTONES.md` sequentially in small vertical slices. After completing each milestone, provide a brief plain-English summary of *what* was built and *why* it was designed that way, and update `docs/PROGRESS.md` so any new session or computer can resume seamlessly.
+
+## 2. Locked Tech Stack
+- **Framework:** Next.js (App Router) + strict TypeScript (`"strict": true`, `"noUncheckedIndexedAccess": true`).
+- **UI & Styling:** Tailwind CSS + shadcn/ui (`src/components/ui`).
+- **Backend Platform:** Supabase Free Tier (PostgreSQL, Auth via GitHub OAuth & Email/Password, Storage bucket `portfolio-assets`).
+- **Data & Validation:** Drizzle ORM (`src/db`) + Zod (`src/lib/validation`).
+- **Hosting & CI:** Vercel Hobby + GitHub Actions.
+- **Testing:** Vitest (unit & tenant-isolation integration tests) + Playwright (E2E smoke tests).
+
+## 3. Non-Negotiable Architecture & Security Rules
+1. **Server-Derived Tenant Isolation:** Every dashboard read, write, and delete MUST call `requireOwnedTenant()` (`session.user.id === tenant.user_id`) on the server and pass the server-derived `tenantId` into `src/server/repositories/*`. NEVER trust a `tenantId` or `userId` sent from the client.
+2. **Defense-in-Depth RLS:** Drizzle connects over Postgres poolers and bypasses Supabase RLS by default, making `requireOwnedTenant()` the primary security boundary. Still enable Supabase RLS on all 6 tables and on the `portfolio-assets` Storage bucket (`{auth.uid()}/...` prefix). Do NOT require `SUPABASE_SERVICE_ROLE_KEY` for normal app flows.
+3. **Draft Safety:** Public `/u/[username]` routes MUST query `is_published = true` only and call `notFound()` (404) for drafts or unknown slugs. Authenticated draft previews live exclusively at `/dashboard/preview`.
+4. **Reserved Slugs:** Validate all claimed usernames against the regex `^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])?$` (no consecutive `--`) and block system routes in `src/lib/tenancy/reserved-slugs.ts`.
+5. **Pluggable Tenancy:** Isolate all tenant lookup logic inside `src/lib/tenancy/resolver.ts` so future subdomain routing (`username.domain.com`) requires no changes to repositories, ViewModels, or themes.
+6. **Data vs. Presentation Separation:** All themes (`Minimal`, `Bento`, etc.) render purely from the canonical `PortfolioViewModel` via `src/components/themes/ThemeRenderer.tsx`. Theme components MUST NEVER import Drizzle, Supabase, or Server Actions.
+7. **Input & URL Safety:** Validate every Server Action and API route payload with Zod (`no any`). Sanitize all user-supplied links to allow only `https://`, `http://`, and `mailto:` (block `javascript:` and `data:` schemes).
+8. **Pooler & Environment Discipline:** Use `DATABASE_URL` (Supabase Transaction Pooler, port `6543`, `prepare: false`) for runtime queries and `DIRECT_DATABASE_URL` (Session Pooler, port `5432`) for Drizzle migrations. Never commit `.env.local`.
+
+## 4. Verification Commands (Active Starting Phase 1)
+Run these checks before marking a milestone complete:
+- `pnpm typecheck` — TypeScript check (`tsc --noEmit`)
+- `pnpm lint` — ESLint check
+- `pnpm test` — Vitest unit & tenant-isolation integration suite
+- `pnpm test:e2e` — Playwright E2E smoke tests
+- `pnpm build` — Production Next.js build verification
+- `pnpm db:generate` — Generate Drizzle SQL migrations from `src/db/schema`
+- `pnpm db:migrate` — Apply migrations via `DIRECT_DATABASE_URL`
+
+## 5. Customization & Skills Policy
+- **Do NOT create `.agents/skills/` yet.**
+- Complete **M1.6 (`Projects` CRUD)** and **M1.7 (`Minimal` theme)** first to prove our repository, action, and theme patterns.
+- At that checkpoint, prompt the user to extract those proven conventions into `.agents/skills/<name>/SKILL.md` runbooks (`add-tenant-section`, `add-portfolio-theme`, `db-migration`).
