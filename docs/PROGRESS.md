@@ -17,8 +17,16 @@ Living handoff log so you can pick up this project seamlessly on another compute
 | --- | --- | --- |
 | **Phase 0 — Foundation Docs** | **Complete** | `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/MILESTONES.md` created and aligned. |
 | **M1.1 — App Scaffold & Health** | **Complete** | Next.js 16 (App Router), strict TS, Tailwind v4, shadcn/ui (`Button`, `Card`, `Badge`), Vitest, `.env.example`, Folyn branding, and `GET /api/health`. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test` (1 test), `pnpm build`. |
-| **M1.2 — DB Schema & Supabase Clients** | **Next Up** | Install `@supabase/supabase-js`, `@supabase/ssr`, `drizzle-orm`, `postgres`, `drizzle-kit`; add 6-table schema, initial SQL migration + defense-in-depth RLS + Storage policies, and live `SELECT 1` in `/api/health`. |
-| **Skill Extraction Checkpoint** | **Pending (After M1.6 + M1.7)** | Do **not** create `.agents/skills/` yet. Extract `add-tenant-section`, `add-portfolio-theme`, and `db-migration` only after Projects CRUD (`M1.6`) and Minimal theme (`M1.7`) are proven. |
+| **M1.2 — DB Schema & Supabase Clients** | **Complete** | Installed `@supabase/supabase-js`, `@supabase/ssr`, `drizzle-orm`, `postgres`, `drizzle-kit`, `dotenv`; created `src/lib/env.ts`, `src/lib/supabase/*`, 6-table schema (`src/db/schema/*`), `src/db/index.ts`, `drizzle.config.ts`, `0000_init_schema.sql`, `0001_rls_policies.sql`, `src/db/sql/storage-policies.sql`, and live `SELECT 1` probe in `/api/health`. Verified: `pnpm db:migrate`, live Transaction Pooler `SELECT 1`, all 6 tables with RLS enabled, `pnpm typecheck`, `pnpm lint`, `pnpm test` (`6` tests), `pnpm build`. |
+| **M1.3 — Authentication Flows** | **Complete** | Implemented `/login`, `/signup`, `/auth/callback`, `src/proxy.ts` (Next.js 16 Proxy convention), `src/server/actions/auth.actions.ts`, `src/lib/auth/redirect.ts`, `src/lib/validation/auth.ts`, `Input`/`Label` UI primitives, and auth-protected `/dashboard` & `/onboarding` starter pages. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M1.4 — Tenant Onboarding & Ownership Guard** | **Complete** | Implemented `src/lib/tenancy/reserved-slugs.ts`, `src/lib/validation/slug.ts`, `src/lib/tenancy/resolver.ts`, `src/lib/tenancy/auth.ts` (`requireOwnedTenant`), `src/server/repositories/tenants.repo.ts`, `src/server/actions/onboarding.actions.ts`, `/onboarding` slug-claim flow (`ClaimSlugForm`), and `requireOwnedTenant()` guard on `/dashboard`. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M1.5 — Dashboard Shell, Profile & Publish** | **Complete** | Implemented `src/app/dashboard/layout.tsx`, `DashboardSidebar`, `PublishStatusBanner`, Dashboard Overview, `/dashboard/profile` (`AvatarUploadCard`, `ProfileEditorForm`), `src/lib/utils/url.ts`, `src/lib/validation/profile.ts`, `src/lib/supabase/storage.ts`, `src/server/actions/profile.actions.ts`, and profile/publish mutations in `tenants.repo.ts`. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M1.6 — Projects CRUD (Reference Section)** | **Complete** | Implemented `src/lib/validation/project.ts`, `src/lib/validation/common.ts`, `src/lib/utils/image-file.ts`, `src/server/repositories/projects.repo.ts`, `src/server/actions/projects.actions.ts`, `/dashboard/projects` (`ProjectForm`, `ProjectItemCard`), `src/app/dashboard/error.tsx`, and activated Projects nav + Overview counter. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M1.7 — ViewModel, Minimal Theme & Public/Preview** | **Complete** | Implemented `src/lib/portfolio/view-model.ts`, `src/lib/portfolio/themes.ts`, `src/lib/portfolio/queries.ts`, `ThemeRenderer`, `MinimalTheme`, public `/u/[username]` (`notFound()` on draft/unknown), private `/dashboard/preview`, and updated banner/sidebar links. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **Skill Extraction Checkpoint** | **Complete** | Extracted 3 repo-local skills under `.agents/skills/`: `add-tenant-section`, `add-portfolio-theme`, and `db-migration`, and updated `AGENTS.md` Section 5. |
+| **M1.8 — Remaining Content Sections** | **Complete** | Implemented `Experiences`, `Skills`, and `Social Links` (`/dashboard/experiences`, `/dashboard/skills`, `/dashboard/links`) following `.agents/skills/add-tenant-section/SKILL.md`, wired repos into `queries.ts`, updated `MinimalTheme` date/proficiency formatting and Dashboard Overview counts, and added unit tests. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M1.9 — Bento Theme & Theme Switcher** | **Complete (Phase 1 MVP Done)** | Implemented `BentoTheme`, shared pure `src/components/themes/format.ts`, `ThemeRenderer` dispatch, `updateThemeSchema`, `updateTenantTheme`, `updateThemeAction`, and `ThemeSwitcherCard` in `/dashboard/profile`. Verified: zero forbidden imports in `src/components/themes/`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M2.1 — GitHub Public Repo Importer** | **Next Up (Phase 2)** | Unauthenticated GitHub REST client (`src/lib/github/client.ts`), repo picker modal in `/dashboard/projects`, and duplicate prevention via `(tenant_id, github_repo_id)`. |
 
 ---
 
@@ -29,16 +37,16 @@ Living handoff log so you can pick up this project seamlessly on another compute
 - **Tooling Version Pins:**
   - `typescript` is pinned to `<6.1.0` (`6.0.3`) because `typescript-eslint@8.x` (via `eslint-config-next@16.4.6`) does not yet support TypeScript 7.0.
   - `eslint` is pinned to `^9`.
-- **Next.js 16 Convention Check:** When implementing `M1.3` route protection, verify whether Next.js 16.4 expects `src/proxy.ts` vs `src/middleware.ts` and align accordingly.
+- **Next.js 16 Convention Confirmed:** Next.js `16.4.6` uses `src/proxy.ts` (`export async function proxy(request: NextRequest)`) instead of deprecated `middleware.ts`.
 
 ---
 
 ## 4. External Free-Tier Setup Checklist
 - [x] Create Supabase Free Tier project `folyn` (Southeast Asia / Singapore; **Enable Data API: ON**, **Grant API access to new tables automatically: OFF**, **Enable RLS on new tables automatically: ON**).
 - [x] Create git-ignored `.env.local` on work machine (never committed).
-- [ ] Configure Supabase Auth URLs (`Site URL: http://localhost:3000`, Redirect URL: `http://localhost:3000/auth/callback`) — needed for `M1.3`.
-- [ ] Create GitHub OAuth App & connect to Supabase Auth GitHub provider — needed for `M1.3`.
-- [ ] Create Supabase Storage bucket `portfolio-assets` (Public, `2 MB` max, `image/jpeg, image/png, image/webp`) — needed for `M1.5`.
+- [x] Configure Supabase Auth URLs (`Site URL: http://localhost:3000`, Redirect URL: `http://localhost:3000/auth/callback`) — verified for `M1.3`.
+- [x] Create GitHub OAuth App (`folyn(local)`) & connect to Supabase Auth GitHub provider — verified live OAuth redirect to `github.com`.
+- [x] Create Supabase Storage bucket `portfolio-assets` (Public, `2 MB` max, `image/jpeg, image/png, image/webp`) + owner-scoped RLS policies — completed for `M1.5`.
 
 ---
 

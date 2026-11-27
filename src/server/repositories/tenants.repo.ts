@@ -1,0 +1,195 @@
+import { and, eq } from 'drizzle-orm';
+import { getDb, type Database } from '@/db';
+import { tenants, type TenantRow, type ThemeKey } from '@/db/schema';
+import { normalizeUsernameSlug } from '@/lib/tenancy/reserved-slugs';
+
+export interface CreateTenantInput {
+  userId: string;
+  username: string;
+  displayName: string;
+  avatarUrl?: string | null;
+  contactEmail?: string | null;
+}
+
+export interface PostgresUniqueViolation {
+  isUnique: boolean;
+  constraint?: string;
+}
+
+/**
+ * Inspects a database error (or its `.cause` chain from Drizzle) for
+ * PostgreSQL unique-constraint violation code `23505`.
+ */
+export function parsePostgresUniqueViolation(
+  error: unknown,
+): PostgresUniqueViolation {
+  let current: unknown = error;
+  for (let depth = 0; depth < 3 && current && typeof current === 'object'; depth++) {
+    const record = current as Record<string, unknown>;
+    if (record.code === '23505') {
+      const constraintRaw = record.constraint_name ?? record.constraint;
+      return {
+        isUnique: true,
+        constraint:
+          typeof constraintRaw === 'string' ? constraintRaw : undefined,
+      };
+    }
+    current = record.cause;
+  }
+
+  return { isUnique: false };
+}
+
+export async function findTenantByUserId(
+  userId: string,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const [tenant] = await db
+    .select()
+    .from(tenants)
+    .where(eq(tenants.userId, userId))
+    .limit(1);
+
+  return tenant ?? null;
+}
+
+export async function findTenantByUsername(
+  username: string,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const normalized = normalizeUsernameSlug(username);
+  const [tenant] = await db
+    .select()
+    .from(tenants)
+    .where(eq(tenants.username, normalized))
+    .limit(1);
+
+  return tenant ?? null;
+}
+
+export async function findPublishedTenantByUsername(
+  username: string,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const normalized = normalizeUsernameSlug(username);
+  const [tenant] = await db
+    .select()
+    .from(tenants)
+    .where(
+      and(eq(tenants.username, normalized), eq(tenants.isPublished, true)),
+    )
+    .limit(1);
+
+  return tenant ?? null;
+}
+
+export async function createTenant(
+  input: CreateTenantInput,
+  db: Database = getDb(),
+): Promise<TenantRow> {
+  const [created] = await db
+    .insert(tenants)
+    .values({
+      userId: input.userId,
+      username: normalizeUsernameSlug(input.username),
+      displayName: input.displayName,
+      avatarUrl: input.avatarUrl ?? null,
+      contactEmail: input.contactEmail ?? null,
+      isPublished: false,
+    })
+    .returning();
+
+  if (!created) {
+    throw new Error('Failed to create tenant record.');
+  }
+
+  return created;
+}
+
+export interface UpdateTenantProfileInput {
+  displayName: string;
+  headline: string;
+  bio: string;
+  location: string;
+  resumeUrl: string | null;
+  contactEmail: string | null;
+}
+
+export async function updateTenantProfile(
+  tenantId: string,
+  userId: string,
+  input: UpdateTenantProfileInput,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const [updated] = await db
+    .update(tenants)
+    .set({
+      displayName: input.displayName,
+      headline: input.headline,
+      bio: input.bio,
+      location: input.location,
+      resumeUrl: input.resumeUrl,
+      contactEmail: input.contactEmail,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))
+    .returning();
+
+  return updated ?? null;
+}
+
+export async function updateTenantAvatarUrl(
+  tenantId: string,
+  userId: string,
+  avatarUrl: string | null,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const [updated] = await db
+    .update(tenants)
+    .set({
+      avatarUrl,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))
+    .returning();
+
+  return updated ?? null;
+}
+
+export async function setTenantPublishState(
+  tenantId: string,
+  userId: string,
+  isPublished: boolean,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const now = new Date();
+  const [updated] = await db
+    .update(tenants)
+    .set({
+      isPublished,
+      updatedAt: now,
+      ...(isPublished ? { publishedAt: now } : {}),
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))
+    .returning();
+
+  return updated ?? null;
+}
+
+export async function updateTenantTheme(
+  tenantId: string,
+  userId: string,
+  themeKey: ThemeKey,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const [updated] = await db
+    .update(tenants)
+    .set({
+      themeKey,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))
+    .returning();
+
+  return updated ?? null;
+}

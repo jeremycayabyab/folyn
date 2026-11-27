@@ -1,0 +1,193 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { uploadOwnedAsset } from '@/lib/supabase/storage';
+import { requireOwnedTenant } from '@/lib/tenancy/auth';
+import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
+import {
+  togglePublishSchema,
+  updateProfileSchema,
+  updateThemeSchema,
+  type ProfileActionState,
+  type ProfileFieldName,
+  type PublishActionState,
+  type ThemeActionState,
+} from '@/lib/validation/profile';
+import {
+  setTenantPublishState,
+  updateTenantAvatarUrl,
+  updateTenantProfile,
+  updateTenantTheme,
+} from '@/server/repositories/tenants.repo';
+
+function revalidateTenantPaths(username: string): void {
+  revalidatePath('/dashboard');
+  revalidatePath('/dashboard/profile');
+  revalidatePath('/dashboard/preview');
+  revalidatePath(getPublicPortfolioPath(username));
+}
+
+function getFormString(formData: FormData, key: string): string {
+  const raw = formData.get(key);
+  return typeof raw === 'string' ? raw : '';
+}
+
+const PROFILE_FIELDS: ReadonlySet<string> = new Set<ProfileFieldName>([
+  'displayName',
+  'headline',
+  'bio',
+  'location',
+  'resumeUrl',
+  'contactEmail',
+]);
+
+export async function updateProfileAction(
+  _prevState: ProfileActionState,
+  formData: FormData,
+): Promise<ProfileActionState> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard/profile',
+  });
+
+  const parsed = updateProfileSchema.safeParse({
+    displayName: getFormString(formData, 'displayName'),
+    headline: getFormString(formData, 'headline'),
+    bio: getFormString(formData, 'bio'),
+    location: getFormString(formData, 'location'),
+    resumeUrl: getFormString(formData, 'resumeUrl'),
+    contactEmail: getFormString(formData, 'contactEmail'),
+  });
+
+  if (!parsed.success) {
+    const fieldErrors: NonNullable<ProfileActionState['fieldErrors']> = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0];
+      if (typeof key === 'string' && PROFILE_FIELDS.has(key)) {
+        const field = key as ProfileFieldName;
+        if (!fieldErrors[field]) {
+          fieldErrors[field] = issue.message;
+        }
+      }
+    }
+
+    return {
+      error: parsed.error.issues[0]?.message ?? 'Please check your input.',
+      fieldErrors,
+    };
+  }
+
+  const updated = await updateTenantProfile(tenant.id, user.id, parsed.data);
+  if (!updated) {
+    return { error: 'Could not update profile. Please try again.' };
+  }
+
+  revalidateTenantPaths(tenant.username);
+  return { success: 'Profile saved.' };
+}
+
+export async function uploadAvatarAction(
+  _prevState: ProfileActionState,
+  formData: FormData,
+): Promise<ProfileActionState> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard/profile',
+  });
+
+  const file = formData.get('avatar');
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: 'Please select a JPEG, PNG, or WebP image to upload.' };
+  }
+
+  const upload = await uploadOwnedAsset({
+    userId: user.id,
+    folder: 'avatars',
+    file,
+  });
+
+  if (!upload.ok) {
+    return { error: upload.error };
+  }
+
+  const updated = await updateTenantAvatarUrl(
+    tenant.id,
+    user.id,
+    upload.publicUrl,
+  );
+  if (!updated) {
+    return { error: 'Image uploaded, but failed to save avatar URL.' };
+  }
+
+  revalidateTenantPaths(tenant.username);
+  return { success: 'Avatar updated.' };
+}
+
+export async function removeAvatarAction(): Promise<void> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard/profile',
+  });
+
+  await updateTenantAvatarUrl(tenant.id, user.id, null);
+  revalidateTenantPaths(tenant.username);
+}
+
+export async function togglePublishAction(
+  _prevState: PublishActionState,
+  formData: FormData,
+): Promise<PublishActionState> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard',
+  });
+
+  const parsed = togglePublishSchema.safeParse({
+    publish: formData.get('publish') === 'true',
+  });
+
+  if (!parsed.success) {
+    return { error: 'Invalid publish state requested.' };
+  }
+
+  const updated = await setTenantPublishState(
+    tenant.id,
+    user.id,
+    parsed.data.publish,
+  );
+
+  if (!updated) {
+    return { error: 'Could not update publish status.' };
+  }
+
+  revalidateTenantPaths(tenant.username);
+  return { isPublished: updated.isPublished };
+}
+
+export async function updateThemeAction(
+  _prevState: ThemeActionState,
+  formData: FormData,
+): Promise<ThemeActionState> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard/profile',
+  });
+
+  const parsed = updateThemeSchema.safeParse({
+    themeKey: getFormString(formData, 'themeKey'),
+  });
+
+  if (!parsed.success) {
+    return { error: 'Please select a valid theme.' };
+  }
+
+  const updated = await updateTenantTheme(
+    tenant.id,
+    user.id,
+    parsed.data.themeKey,
+  );
+  if (!updated) {
+    return { error: 'Could not update theme. Please try again.' };
+  }
+
+  revalidateTenantPaths(tenant.username);
+  return {
+    success: `Switched theme to ${updated.themeKey === 'bento' ? 'Bento' : 'Minimal'}.`,
+    themeKey: updated.themeKey,
+  };
+}

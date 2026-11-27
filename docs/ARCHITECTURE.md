@@ -114,6 +114,7 @@ multi-tenant/
 │   │   │   ├── social-links.repo.ts
 │   │   │   └── analytics.repo.ts
 │   │   └── actions/                    # Server Actions: Auth -> Zod -> Repo -> revalidatePath
+│   │       ├── auth.actions.ts
 │   │       ├── onboarding.actions.ts
 │   │       ├── profile.actions.ts
 │   │       ├── projects.actions.ts
@@ -123,13 +124,14 @@ multi-tenant/
 │   │
 │   ├── components/
 │   │   ├── ui/                         # shadcn/ui primitives
+│   │   ├── auth/                       # Login and Signup forms
 │   │   ├── dashboard/                  # Dashboard chrome, forms, preview controls
 │   │   └── themes/
 │   │       ├── ThemeRenderer.tsx       # Injects CSS accent variables & renders active theme
 │   │       ├── minimal/MinimalTheme.tsx
 │   │       └── bento/BentoTheme.tsx
 │   │
-│   └── middleware.ts                   # Supabase session refresh + /dashboard auth redirect (aligns with latest Next.js proxy/middleware convention on scaffold)
+│   └── proxy.ts                        # Next.js 16 Proxy: Supabase session refresh + /dashboard auth redirect
 │
 ├── tests/
 │   ├── unit/                           # Slug rules, URL safety, Zod schemas, ViewModel mapper
@@ -171,7 +173,7 @@ export function resolveTenantFromPathParam(
 }
 ```
 
-When subdomain routing is added later, `src/middleware.ts` (or `src/proxy.ts` depending on the scaffolded Next.js version) extracts the subdomain host, rewrites to `/u/[username]`, and `resolver.ts` adds `resolveTenantFromHost(host)`—leaving repositories, ViewModels, and themes completely unchanged.
+When subdomain routing is added later, `src/proxy.ts` extracts the subdomain host, rewrites to `/u/[username]`, and `resolver.ts` adds `resolveTenantFromHost(host)`—leaving repositories, ViewModels, and themes completely unchanged.
 
 ---
 

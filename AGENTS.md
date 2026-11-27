@@ -37,7 +37,18 @@ Run these checks before marking a milestone complete:
 - `pnpm db:generate` — Generate Drizzle SQL migrations from `src/db/schema`
 - `pnpm db:migrate` — Apply migrations via `DIRECT_DATABASE_URL`
 
-## 5. Customization & Skills Policy
-- **Do NOT create `.agents/skills/` yet.**
-- Complete **M1.6 (`Projects` CRUD)** and **M1.7 (`Minimal` theme)** first to prove our repository, action, and theme patterns.
-- At that checkpoint, prompt the user to extract those proven conventions into `.agents/skills/<name>/SKILL.md` runbooks (`add-tenant-section`, `add-portfolio-theme`, `db-migration`).
+## 5. Repo-Local Skills (`.agents/skills/`)
+Proven workflows from `M1.2`, `M1.6`, and `M1.7` are codified as repo-local runbooks under `.agents/skills/`:
+- `.agents/skills/add-tenant-section/SKILL.md` — Activate when adding or extending a tenant-scoped portfolio section (`Experiences`, `Skills`, `Social Links`, etc.).
+- `.agents/skills/add-portfolio-theme/SKILL.md` — Activate when building or modifying a theme (`Bento`, etc.) under `src/components/themes/`.
+- `.agents/skills/db-migration/SKILL.md` — Activate when changing `src/db/schema/*`, generating/applying Drizzle migrations, or updating RLS policies.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

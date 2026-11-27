@@ -1,0 +1,440 @@
+import Link from 'next/link';
+import {
+  Briefcase,
+  ExternalLink,
+  FileText,
+  FolderGit2,
+  Mail,
+  MapPin,
+  Sparkles,
+  Star,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import {
+  formatMonthYear,
+  getVisibleSections,
+  groupSkillsByCategory,
+} from '@/components/themes/format';
+import type { PortfolioViewModel } from '@/lib/portfolio/view-model';
+
+interface BentoThemeProps {
+  portfolio: PortfolioViewModel;
+}
+
+export function BentoTheme({ portfolio }: BentoThemeProps) {
+  const { profile, projects, experiences, skills, socialLinks } = portfolio;
+
+  const initials = profile.displayName.trim().slice(0, 2).toUpperCase();
+  const groupedSkills = groupSkillsByCategory(skills);
+  const visibleSections = getVisibleSections(portfolio);
+
+  return (
+    <div className="min-h-screen bg-muted/30 text-foreground">
+      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-12">
+        <header className="grid gap-4 md:grid-cols-12">
+          <div className="relative overflow-hidden rounded-2xl border bg-card p-6 shadow-xs md:col-span-8 sm:p-8">
+            <div
+              className="absolute inset-x-0 top-0 h-1"
+              style={{ backgroundColor: 'var(--portfolio-accent)' }}
+            />
+
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border bg-muted font-mono text-xl font-semibold text-muted-foreground">
+                {profile.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- Theme renders sanitized public avatar URLs
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.displayName}
+                    className="size-full object-cover"
+                  />
+                ) : (
+                  <span>{initials}</span>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                    {profile.displayName}
+                  </h1>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    @{portfolio.username}
+                  </span>
+                </div>
+
+                {profile.headline ? (
+                  <p className="text-sm font-medium text-foreground/90 sm:text-base">
+                    {profile.headline}
+                  </p>
+                ) : null}
+
+                {profile.location ? (
+                  <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <MapPin className="size-3.5" />
+                    <span>{profile.location}</span>
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            {profile.bio ? (
+              <p className="mt-5 leading-relaxed whitespace-pre-line text-sm text-muted-foreground sm:text-base">
+                {profile.bio}
+              </p>
+            ) : null}
+
+            {profile.resumeUrl || profile.contactEmail ? (
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                {profile.resumeUrl ? (
+                  <a
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                    style={{ backgroundColor: 'var(--portfolio-accent)' }}
+                  >
+                    <FileText className="size-4" />
+                    Resume
+                  </a>
+                ) : null}
+
+                {profile.contactEmail ? (
+                  <a
+                    href={`mailto:${profile.contactEmail}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+                  >
+                    <Mail className="size-4" />
+                    {profile.contactEmail}
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border bg-card p-6 shadow-xs md:col-span-4">
+            <div className="space-y-1">
+              <p className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                At a Glance
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Snapshot of published work and skills.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 md:grid-cols-1">
+              <div className="flex items-center justify-between rounded-xl border bg-muted/40 px-3.5 py-2.5">
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <FolderGit2 className="size-3.5" />
+                  Projects
+                </span>
+                <span className="font-mono text-sm font-semibold">
+                  {projects.length}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between rounded-xl border bg-muted/40 px-3.5 py-2.5">
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Briefcase className="size-3.5" />
+                  Roles
+                </span>
+                <span className="font-mono text-sm font-semibold">
+                  {experiences.length}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between rounded-xl border bg-muted/40 px-3.5 py-2.5">
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Sparkles className="size-3.5" />
+                  Skills
+                </span>
+                <span className="font-mono text-sm font-semibold">
+                  {skills.length}
+                </span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {visibleSections.length === 0 ? (
+          <section className="rounded-2xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground">
+            No portfolio sections have been added yet.
+          </section>
+        ) : (
+          <div className="space-y-10">
+            {visibleSections.map((section) => {
+              if (section.key === 'projects') {
+                return (
+                  <section key="projects" className="space-y-4">
+                    <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Projects
+                    </h2>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {projects.map((project) => (
+                        <article
+                          key={project.id}
+                          className={`flex flex-col justify-between gap-4 rounded-2xl border bg-card p-6 shadow-xs ${
+                            project.isFeatured ? 'md:col-span-2' : ''
+                          }`}
+                        >
+                          <div
+                            className={`flex flex-col gap-4 ${
+                              project.isFeatured && project.imageUrl
+                                ? 'md:flex-row md:items-start'
+                                : ''
+                            }`}
+                          >
+                            {project.imageUrl ? (
+                              <div
+                                className={`overflow-hidden rounded-xl border bg-muted ${
+                                  project.isFeatured
+                                    ? 'h-44 w-full shrink-0 md:h-40 md:w-64'
+                                    : 'h-40 w-full'
+                                }`}
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element -- Theme renders sanitized public project thumbnail URLs */}
+                                <img
+                                  src={project.imageUrl}
+                                  alt={`${project.title} preview`}
+                                  className="size-full object-cover"
+                                />
+                              </div>
+                            ) : null}
+
+                            <div className="min-w-0 flex-1 space-y-2.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="text-lg font-semibold tracking-tight">
+                                  {project.title}
+                                </h3>
+                                {project.isFeatured ? (
+                                  <Badge
+                                    variant="secondary"
+                                    className="gap-1 font-mono text-[11px]"
+                                    style={{
+                                      color: 'var(--portfolio-accent)',
+                                    }}
+                                  >
+                                    <Star className="size-3 fill-current" />
+                                    Featured
+                                  </Badge>
+                                ) : null}
+                              </div>
+
+                              {project.summary ? (
+                                <p className="text-sm text-foreground/90">
+                                  {project.summary}
+                                </p>
+                              ) : null}
+
+                              {project.description ? (
+                                <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                                  {project.description}
+                                </p>
+                              ) : null}
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            {project.tags.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {project.tags.map((tag) => (
+                                  <Badge
+                                    key={tag}
+                                    variant="outline"
+                                    className="font-mono text-[11px]"
+                                  >
+                                    {tag}
+                                  </Badge>
+                                ))}
+                              </div>
+                            ) : null}
+
+                            {project.liveUrl || project.repoUrl ? (
+                              <div className="flex flex-wrap items-center gap-4 text-sm">
+                                {project.liveUrl ? (
+                                  <a
+                                    href={project.liveUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
+                                    style={{ color: 'var(--portfolio-accent)' }}
+                                  >
+                                    Live site
+                                    <ExternalLink className="size-3.5" />
+                                  </a>
+                                ) : null}
+                                {project.repoUrl ? (
+                                  <a
+                                    href={project.repoUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                                  >
+                                    Source code
+                                    <ExternalLink className="size-3.5" />
+                                  </a>
+                                ) : null}
+                              </div>
+                            ) : null}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (section.key === 'experiences') {
+                return (
+                  <section key="experiences" className="space-y-4">
+                    <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Experience
+                    </h2>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {experiences.map((exp) => (
+                        <article
+                          key={exp.id}
+                          className="flex flex-col justify-between gap-3 rounded-2xl border bg-card p-6 shadow-xs"
+                        >
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <Badge
+                                variant="secondary"
+                                className="font-mono text-[11px]"
+                              >
+                                {formatMonthYear(exp.startDate)} —{' '}
+                                {exp.isCurrent
+                                  ? 'Present'
+                                  : exp.endDate
+                                    ? formatMonthYear(exp.endDate)
+                                    : ''}
+                              </Badge>
+                              {exp.location ? (
+                                <span className="text-xs text-muted-foreground">
+                                  {exp.location}
+                                </span>
+                              ) : null}
+                            </div>
+
+                            <h3 className="pt-1 font-semibold tracking-tight">
+                              {exp.role}
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              {exp.companyUrl ? (
+                                <a
+                                  href={exp.companyUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-medium underline underline-offset-4"
+                                  style={{ color: 'var(--portfolio-accent)' }}
+                                >
+                                  {exp.company}
+                                </a>
+                              ) : (
+                                <span className="font-medium text-foreground">
+                                  {exp.company}
+                                </span>
+                              )}
+                            </p>
+                          </div>
+
+                          {exp.description ? (
+                            <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                              {exp.description}
+                            </p>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (section.key === 'skills') {
+                return (
+                  <section key="skills" className="space-y-4">
+                    <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Skills
+                    </h2>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {groupedSkills.map(([category, items]) => (
+                        <div
+                          key={category}
+                          className="space-y-3 rounded-2xl border bg-card p-5 shadow-xs"
+                        >
+                          <h3 className="text-sm font-semibold tracking-tight">
+                            {category}
+                          </h3>
+                          <div className="flex flex-wrap gap-1.5">
+                            {items.map((skill) => (
+                              <Badge
+                                key={skill.id}
+                                variant="secondary"
+                                className="gap-1.5 font-mono text-xs"
+                              >
+                                <span>{skill.name}</span>
+                                {skill.proficiency ? (
+                                  <span className="text-[10px] font-normal text-muted-foreground capitalize">
+                                    · {skill.proficiency}
+                                  </span>
+                                ) : null}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (section.key === 'social_links') {
+                return (
+                  <section key="social_links" className="space-y-4">
+                    <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Connect
+                    </h2>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {socialLinks.map((link) => {
+                        const isMailto = link.url.startsWith('mailto:');
+                        return (
+                          <a
+                            key={link.id}
+                            href={link.url}
+                            target={isMailto ? undefined : '_blank'}
+                            rel={isMailto ? undefined : 'noopener noreferrer'}
+                            className="flex items-center justify-between rounded-2xl border bg-card px-4 py-3.5 text-sm font-medium shadow-xs transition-colors hover:bg-muted/60"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate">{link.label}</p>
+                              <p className="font-mono text-[11px] text-muted-foreground uppercase">
+                                {link.platform}
+                              </p>
+                            </div>
+                            {!isMailto ? (
+                              <ExternalLink className="size-4 shrink-0 text-muted-foreground" />
+                            ) : (
+                              <Mail className="size-4 shrink-0 text-muted-foreground" />
+                            )}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              }
+
+              return null;
+            })}
+          </div>
+        )}
+
+        <footer className="border-t pt-6 text-xs text-muted-foreground">
+          Built with{' '}
+          <Link href="/" className="font-medium text-foreground underline">
+            Folyn
+          </Link>
+        </footer>
+      </div>
+    </div>
+  );
+}

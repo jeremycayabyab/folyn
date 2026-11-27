@@ -271,11 +271,11 @@ CREATE POLICY "analytics_owner_select" ON analytics_events
 ```
 
 ### Storage Bucket (`portfolio-assets`) Policies
-Bucket is **public-read** (for `/u/[username]` images), capped at `2 MB`, and restricted to `image/jpeg`, `image/png`, `image/webp`. Writes/updates/deletes require matching the user's `{auth.uid()}/...` folder prefix:
+Bucket is **public** (serving direct CDN URLs via `getPublicUrl()` for `/u/[username]` images), capped at `2 MB`, and restricted to `image/jpeg`, `image/png`, `image/webp`. Because public buckets do not need a broad `SELECT` policy—and adding one would allow anonymous clients to list files across tenants—we only apply owner-scoped write/update/delete policies matching the user's `{auth.uid()}/...` folder prefix:
 
 ```sql
-CREATE POLICY "portfolio_assets_public_read" ON storage.objects
-  FOR SELECT USING (bucket_id = 'portfolio-assets');
+-- No broad SELECT policy on storage.objects (prevents cross-tenant file listing; public URLs still work).
+DROP POLICY IF EXISTS "portfolio_assets_public_read" ON storage.objects;
 
 CREATE POLICY "portfolio_assets_owner_write" ON storage.objects
   FOR INSERT TO authenticated

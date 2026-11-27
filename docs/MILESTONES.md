@@ -18,46 +18,43 @@ Each milestone is a small, testable vertical slice. After finishing each milesto
 - [x] Next.js (App Router, strict TypeScript), Tailwind CSS, shadcn/ui base setup, `pnpm` verification scripts (`typecheck`, `lint`, `test`, `test:e2e`, `build`, `db:generate`, `db:migrate`), `.env.example`, and `GET /api/health` (`src/app/api/health/route.ts`).
 - **Acceptance Criteria:** `pnpm typecheck`, `pnpm lint`, and `pnpm build` succeed cleanly; `/api/health` returns JSON status without leaking env details.
 
-### M1.2 — Database Schema, Migrations & Supabase Clients
-- **Deliverables:** `@supabase/ssr` client/server/middleware helpers, Drizzle client (`prepare: false` on `DATABASE_URL`), all 6 schema files (`src/db/schema/*`), `drizzle.config.ts`, initial SQL migration, and defense-in-depth RLS + Storage SQL policies.
-- **Acceptance Criteria:** Migration applies cleanly to Supabase via `pnpm db:migrate`; `GET /api/health` executes `SELECT 1` and returns `200 { "status": "ok" }`.
+### M1.2 — Database Schema, Migrations & Supabase Clients (Complete)
+- [x] `@supabase/ssr` client/server/middleware helpers, Drizzle client (`prepare: false` on `DATABASE_URL`), all 6 schema files (`src/db/schema/*`), `drizzle.config.ts`, initial SQL migration (`0000_init_schema.sql`), defense-in-depth RLS migration (`0001_rls_policies.sql`), Storage SQL (`src/db/sql/storage-policies.sql`), and live `SELECT 1` probe in `GET /api/health`.
+- [x] Applied migrations to Supabase via `pnpm db:migrate` and verified live Transaction Pooler `SELECT 1` plus `relrowsecurity = true` across all 6 tables.
 
-### M1.3 — Authentication Flows
-- **Deliverables:** Login (`/login`), Signup (`/signup`), GitHub OAuth + Email/Password flows, `/auth/callback` route handler, and route middleware refreshing sessions and protecting `/dashboard` + `/onboarding`.
-- **Acceptance Criteria:** Signing in via Email or GitHub establishes a valid session cookie; unauthenticated visits to `/dashboard` redirect to `/login`.
+### M1.3 — Authentication Flows (Complete)
+- [x] Login (`/login`), Signup (`/signup`), GitHub OAuth + Email/Password flows, `/auth/callback` route handler, and `src/proxy.ts` refreshing sessions and protecting `/dashboard` + `/onboarding` (plus server-side `getUser()` defense-in-depth checks).
+- [x] Open-redirect sanitization (`sanitizeNextPath`) and auth validation/redirect unit tests pass.
 
-### M1.4 — Tenant Onboarding & Ownership Guard
-- **Deliverables:** `src/lib/tenancy/reserved-slugs.ts`, `src/lib/validation/slug.ts`, `src/lib/tenancy/resolver.ts`, `requireOwnedTenant()` in `src/lib/tenancy/auth.ts`, and `/onboarding` page to claim `/u/[username]`.
-- **Acceptance Criteria:** Reserved slugs (`admin`, `api`, `dashboard`, `u`, etc.) and invalid formats are rejected with clear messages; claiming a valid slug creates the 1:1 `tenants` row and redirects to `/dashboard`.
+### M1.4 — Tenant Onboarding & Ownership Guard (Complete)
+- [x] `src/lib/tenancy/reserved-slugs.ts`, `src/lib/validation/slug.ts`, `src/lib/tenancy/resolver.ts`, `requireOwnedTenant()` in `src/lib/tenancy/auth.ts`, `src/server/repositories/tenants.repo.ts`, and `/onboarding` `/u/[username]` slug claim flow.
+- [x] Reserved slugs (`admin`, `api`, `dashboard`, `u`, etc.) and invalid slug formats rejected via Zod; `/dashboard` resolves ownership server-side via `requireOwnedTenant()`.
 
-### M1.5 — Dashboard Shell, Profile Editor, Avatar Upload & Publish Toggle
-- **Deliverables:** Dashboard layout with Draft/Published banner, Profile editor (`/dashboard/profile`), validated image upload helper (`src/lib/supabase/storage.ts` -> `portfolio-assets`), and Draft/Publish toggle.
-- **Acceptance Criteria:** Owner can update `display_name`, `headline`, `bio`, `location`, `resume_url`, `contact_email`, upload an avatar under `{auth.uid()}/...`, and toggle `is_published`.
+### M1.5 — Dashboard Shell, Profile Editor, Avatar Upload & Publish Toggle (Complete)
+- [x] Dashboard sidebar layout (`src/app/dashboard/layout.tsx`) with `PublishStatusBanner`, Overview dashboard (`src/app/dashboard/page.tsx`), Profile editor (`/dashboard/profile`), safe URL sanitizer (`src/lib/utils/url.ts`), validated image upload helper (`src/lib/supabase/storage.ts` -> `portfolio-assets`), and Draft/Publish toggle.
+- [x] Server-derived `requireOwnedTenant()` enforces ownership across all profile & publish mutations; unit tests verify URL safety, profile Zod validation, and 2 MB image/path scoping.
 
-### M1.6 — Projects CRUD (Reference Section Pattern)
-- **Deliverables:** `src/lib/validation/project.ts`, `src/server/repositories/projects.repo.ts`, `src/server/actions/projects.actions.ts`, safe URL sanitizer (`src/lib/utils/url.ts`), and `/dashboard/projects` CRUD + reorder UI.
-- **Acceptance Criteria:** Owner can create, edit, reorder, feature, and delete projects; every repository call requires server-derived `tenantId`; unsafe URLs (`javascript:`, `data:`) are rejected.
+### M1.6 — Projects CRUD (Reference Section Pattern — Complete)
+- [x] `src/lib/validation/project.ts`, `src/lib/validation/common.ts`, `src/lib/utils/image-file.ts`, `src/server/repositories/projects.repo.ts`, `src/server/actions/projects.actions.ts`, `/dashboard/projects` CRUD + reorder + feature UI, and `src/app/dashboard/error.tsx`.
+- [x] Every repository operation enforces server-derived `tenantId`; unsafe URLs (`javascript:`, `data:`) are rejected; unit tests verify slugification, tag parsing, and URL/schema guards.
 
-### M1.7 — `PortfolioViewModel`, `Minimal` Theme, Public Route & Private Draft Preview
-- **Deliverables:** `src/lib/portfolio/view-model.ts`, `src/lib/portfolio/queries.ts`, `src/components/themes/ThemeRenderer.tsx`, `MinimalTheme.tsx`, public `/u/[username]` + `not-found.tsx`, and private `/dashboard/preview`.
-- **Acceptance Criteria:**
-  - `/u/[username]` returns HTTP 404 when `is_published = false` or slug does not exist.
-  - `/u/[username]` renders `MinimalTheme` from `PortfolioViewModel` when published.
-  - `/dashboard/preview` renders drafts exclusively for the authenticated owner.
+### M1.7 — `PortfolioViewModel`, `Minimal` Theme, Public Route & Private Draft Preview (Complete)
+- [x] `src/lib/portfolio/view-model.ts`, `src/lib/portfolio/themes.ts`, `src/lib/portfolio/queries.ts`, `src/components/themes/ThemeRenderer.tsx`, `MinimalTheme.tsx`, public `/u/[username]` + `not-found.tsx`, and private `/dashboard/preview`.
+- [x] Public `/u/[username]` strictly queries `is_published = true` and returns HTTP 404 for drafts/unknown slugs; `/dashboard/preview` renders owner drafts via `ThemeRenderer`; unit tests verify ViewModel sanitization and section normalization.
 
-> **★ Skill Extraction Checkpoint (After M1.6 & M1.7):**
-> Stop and prompt the user to extract our proven patterns into `.agents/skills/` runbooks:
-> - `add-tenant-section` (Zod schema -> tenant-scoped repo -> Server Action -> Dashboard CRUD page)
-> - `add-portfolio-theme` (`PortfolioViewModel` -> theme component -> `ThemeRenderer` registration)
-> - `db-migration` (schema edit -> `pnpm db:generate` -> review SQL -> `pnpm db:migrate`)
+> **★ Skill Extraction Checkpoint (Complete):**
+> Extracted Folyn's proven patterns into repo-local `.agents/skills/` runbooks:
+> - [x] `add-tenant-section` (Zod schema -> tenant-scoped repo -> Server Action -> Dashboard CRUD UI -> ViewModel wiring)
+> - [x] `add-portfolio-theme` (`PortfolioViewModel` -> pure theme component -> `ThemeRenderer` registration)
+> - [x] `db-migration` (schema edit -> `pnpm drizzle-kit generate` -> RLS check -> `pnpm db:migrate`)
 
-### M1.8 — Remaining Content Sections (`Experiences`, `Skills`, `Social Links`)
-- **Deliverables:** Validation schemas, repositories, Server Actions, and Dashboard CRUD UIs for `/dashboard/experiences`, `/dashboard/skills`, and `/dashboard/links`, plus `MinimalTheme` section rendering.
-- **Acceptance Criteria:** All 3 sections support create/edit/delete/reorder scoped strictly by server-derived `tenantId` and appear on `/dashboard/preview` and `/u/[username]`.
+### M1.8 — Remaining Content Sections (`Experiences`, `Skills`, `Social Links` — Complete)
+- [x] Zod validation, tenant-scoped repositories, Server Actions, and Dashboard CRUD UIs for `/dashboard/experiences`, `/dashboard/skills`, and `/dashboard/links`, plus `queries.ts` and `MinimalTheme` formatting updates.
+- [x] All 3 sections enforce server-derived `tenantId` via `requireOwnedTenant()`, allow safe URLs (`https`/`http`/`mailto` for social links), and pass unit validation tests.
 
-### M1.9 — `Bento` Theme & Theme Switcher
-- **Deliverables:** `src/components/themes/bento/BentoTheme.tsx`, theme registry (`src/lib/portfolio/themes.ts`), and theme switcher in Dashboard Profile.
-- **Acceptance Criteria:** Switching between `minimal` and `bento` renders the exact same `PortfolioViewModel` cleanly on mobile and desktop without touching data queries.
+### M1.9 — `Bento` Theme & Theme Switcher (Complete — Phase 1 MVP Complete)
+- [x] `src/components/themes/bento/BentoTheme.tsx`, `src/components/themes/format.ts`, `ThemeRenderer.tsx` dispatch, `THEME_DEFINITIONS` (`bento` enabled), and `ThemeSwitcherCard` in `/dashboard/profile` (`updateThemeAction` + `updateTenantTheme`).
+- [x] Switching between `minimal` and `bento` renders the exact same `PortfolioViewModel` cleanly across mobile and desktop with zero DB/Supabase/Server imports inside `src/components/themes/`.
 
 ---
 

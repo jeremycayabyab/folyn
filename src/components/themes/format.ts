@@ -1,0 +1,54 @@
+import type { PortfolioViewModel } from '@/lib/portfolio/view-model';
+
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+export function formatMonthYear(isoDate: string): string {
+  const parts = isoDate.split('-');
+  const year = parts[0];
+  const monthNum = Number(parts[1]);
+  const monthName =
+    Number.isInteger(monthNum) && monthNum >= 1 && monthNum <= 12
+      ? MONTHS[monthNum - 1]
+      : undefined;
+
+  if (year && monthName) {
+    return `${monthName} ${year}`;
+  }
+  return isoDate;
+}
+
+export function groupSkillsByCategory(
+  skills: PortfolioViewModel['skills'],
+): Array<[string, PortfolioViewModel['skills']]> {
+  const grouped = new Map<string, PortfolioViewModel['skills']>();
+  for (const skill of skills) {
+    const bucket = grouped.get(skill.category) ?? [];
+    bucket.push(skill);
+    grouped.set(skill.category, bucket);
+  }
+  return Array.from(grouped.entries());
+}
+
+export function getVisibleSections(portfolio: PortfolioViewModel) {
+  return portfolio.sectionOrder.filter((item) => {
+    if (!item.visible) return false;
+    if (item.key === 'projects') return portfolio.projects.length > 0;
+    if (item.key === 'experiences') return portfolio.experiences.length > 0;
+    if (item.key === 'skills') return portfolio.skills.length > 0;
+    if (item.key === 'social_links') return portfolio.socialLinks.length > 0;
+    return false;
+  });
+}
