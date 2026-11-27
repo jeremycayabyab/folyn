@@ -84,9 +84,9 @@ Each milestone is a small, testable vertical slice. After finishing each milesto
 - [x] Unit tests (`tests/unit/*` covering slug validation, reserved slugs, URL sanitization, `swapOrderedItems`, and `PortfolioViewModel` mapper) and in-memory PGlite Postgres integration tests (`tests/integration/helpers/*`, `tenant-isolation.test.ts`, `draft-safety.test.ts`, `require-owned-tenant.test.ts`).
 - [x] `pnpm test` (`test:unit` + `test:integration`) passes 100% with explicit tests proving Tenant B cannot access or mutate Tenant A's records and drafts return 404.
 
-### M3.2 — End-to-End Smoke Tests (Playwright)
-- **Deliverables:** `playwright.config.ts` and `tests/e2e/*` covering auth redirect, onboarding slug validation, project CRUD, preview, publish, and public `/u/[username]` rendering.
-- **Acceptance Criteria:** `pnpm test:e2e` passes reliably against the local app.
+### M3.2 — End-to-End Smoke Tests (Playwright) (Complete)
+- [x] `@playwright/test` (`1.65.1`), `playwright.config.ts`, Vitest `tests/e2e/**` exclusion, ESLint ignores for `playwright-report/**` & `test-results/**`, `tests/e2e/smoke.spec.ts` (zero-secret landing, auth navigation, unauthenticated protected-route redirects, public 404/reserved-slug checks, `/api/health` & `/api/analytics` API contracts), plus opt-in `tests/e2e/public-portfolio.spec.ts` (`E2E_PUBLIC_USERNAME`) and `tests/e2e/authenticated-dashboard.spec.ts` (`E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD`).
+- [x] `pnpm test:e2e` executes reliably against the local Next.js server with zero external credential requirements for core smoke checks.
 
 ### M3.3 — GitHub Actions CI & Vercel Cron Health Check
 - **Deliverables:** `.github/workflows/ci.yml` (`typecheck`, `lint`, `test`, `build`) and `vercel.json` scheduling a polite periodic `GET /api/health` check (e.g., every 4 days).

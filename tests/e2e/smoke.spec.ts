@@ -1,0 +1,111 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Core smoke tests (no external credentials required)', () => {
+  test('landing page renders Folyn branding and navigates to sign in', async ({
+    page,
+  }) => {
+    const response = await page.goto('/');
+    expect(response?.status()).toBe(200);
+
+    await expect(page.getByText('Folyn', { exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        name: 'Build, preview, and publish your portfolio from one clean engine.',
+      }),
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(
+      page.getByRole('heading', { name: 'Sign in to Folyn' }),
+    ).toBeVisible();
+  });
+
+  test('auth pages render email/password fields and switch cleanly', async ({
+    page,
+  }) => {
+    await page.goto('/login');
+    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByLabel('Password')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Create one' }).click();
+    await expect(page).toHaveURL(/\/signup$/);
+    await expect(
+      page.getByRole('heading', { name: 'Create your Folyn account' }),
+    ).toBeVisible();
+    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByLabel('Password')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Create account' }),
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test('unauthenticated requests to protected routes redirect to /login with next param', async ({
+    page,
+  }) => {
+    for (const protectedPath of [
+      '/dashboard',
+      '/dashboard/projects',
+      '/dashboard/settings',
+      '/dashboard/preview',
+      '/onboarding',
+    ]) {
+      await page.goto(protectedPath);
+      await expect(page).toHaveURL(
+        new RegExp(`/login\\?next=${encodeURIComponent(protectedPath)}$`),
+      );
+    }
+  });
+
+  test('unknown, reserved, and malformed handles return 404 portfolio not found', async ({
+    page,
+    request,
+  }) => {
+    for (const handle of [
+      'nonexistent-e2e-handle-99999',
+      'admin',
+      'bad--slug',
+    ]) {
+      const response = await page.goto(`/u/${handle}`);
+      expect(response?.status()).toBe(404);
+      await expect(
+        page.getByRole('heading', { name: 'Portfolio not found' }),
+      ).toBeVisible();
+    }
+
+    const ogResponse = await request.get(
+      '/u/nonexistent-e2e-handle-99999/opengraph-image',
+    );
+    expect(ogResponse.status()).toBe(404);
+  });
+
+  test('health and analytics API contracts behave safely', async ({
+    request,
+  }) => {
+    const healthRes = await request.get('/api/health');
+    expect([200, 503]).toContain(healthRes.status());
+    const healthJson = (await healthRes.json()) as {
+      status?: string;
+      timestamp?: string;
+    };
+    expect(['ok', 'degraded']).toContain(healthJson.status);
+    expect(typeof healthJson.timestamp).toBe('string');
+
+    const badAnalyticsRes = await request.post('/api/analytics', {
+      data: { username: '', eventType: 'invalid_event' },
+    });
+    expect(badAnalyticsRes.status()).toBe(400);
+
+    const unknownPortfolioRes = await request.post('/api/analytics', {
+      data: {
+        username: 'nonexistent-e2e-handle-99999',
+        eventType: 'page_view',
+      },
+    });
+    expect(unknownPortfolioRes.status()).toBe(404);
+  });
+});
