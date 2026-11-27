@@ -1,7 +1,8 @@
-import { and, asc, eq, like, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, like, ne, sql } from 'drizzle-orm';
 import { getDb, type Database } from '@/db';
 import { projects, type ProjectRow } from '@/db/schema';
 import { slugifyProjectTitle } from '@/lib/validation/project';
+import { parsePostgresUniqueViolation } from '@/server/repositories/tenants.repo';
 
 export interface ProjectMutationInput {
   title: string;
@@ -220,4 +221,97 @@ export async function reorderProject(
   });
 
   return true;
+}
+
+export interface ImportGitHubProjectRepoInput {
+  githubRepoId: number;
+  title: string;
+  summary: string;
+  repoUrl: string;
+  liveUrl: string | null;
+  tags: string[];
+}
+
+export async function listImportedGitHubRepoIdsByTenant(
+  tenantId: string,
+  db: Database = getDb(),
+): Promise<number[]> {
+  const rows = await db
+    .select({ githubRepoId: projects.githubRepoId })
+    .from(projects)
+    .where(
+      and(eq(projects.tenantId, tenantId), isNotNull(projects.githubRepoId)),
+    );
+
+  return rows.flatMap((row) =>
+    row.githubRepoId !== null ? [row.githubRepoId] : [],
+  );
+}
+
+export async function importGitHubProjects(
+  tenantId: string,
+  items: ImportGitHubProjectRepoInput[],
+  db: Database = getDb(),
+): Promise<{ importedCount: number; skippedCount: number }> {
+  const existingIds = new Set(
+    await listImportedGitHubRepoIdsByTenant(tenantId, db),
+  );
+
+  const [orderRow] = await db
+    .select({
+      maxOrder: sql<number | null>`max(${projects.sortOrder})`,
+    })
+    .from(projects)
+    .where(eq(projects.tenantId, tenantId));
+
+  let nextOrder =
+    orderRow?.maxOrder !== null && orderRow?.maxOrder !== undefined
+      ? Number(orderRow.maxOrder) + 1
+      : 0;
+
+  let importedCount = 0;
+  let skippedCount = 0;
+
+  for (const item of items) {
+    if (existingIds.has(item.githubRepoId)) {
+      skippedCount += 1;
+      continue;
+    }
+
+    const slug = await generateUniqueProjectSlug(
+      tenantId,
+      item.title,
+      undefined,
+      db,
+    );
+
+    try {
+      await db.insert(projects).values({
+        tenantId,
+        title: item.title,
+        slug,
+        summary: item.summary,
+        description: '',
+        repoUrl: item.repoUrl,
+        liveUrl: item.liveUrl,
+        imageUrl: null,
+        tags: item.tags,
+        isFeatured: false,
+        sortOrder: nextOrder,
+        githubRepoId: item.githubRepoId,
+      });
+
+      existingIds.add(item.githubRepoId);
+      nextOrder += 1;
+      importedCount += 1;
+    } catch (error) {
+      if (parsePostgresUniqueViolation(error).isUnique) {
+        skippedCount += 1;
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  return { importedCount, skippedCount };
 }

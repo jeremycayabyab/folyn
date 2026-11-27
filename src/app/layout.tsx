@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
+import { getSiteUrl } from '@/lib/env';
 import './globals.css';
 
 const inter = Inter({
@@ -13,6 +14,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: getSiteUrl(),
   title: 'Folyn — Multi-Tenant Portfolio Engine for Developers & Builders',
   description:
     'Claim your /u/[username] URL, curate projects, experience, and skills in a private dashboard, preview drafts safely, and publish a fast portfolio.',

@@ -8,6 +8,7 @@ import {
   FolderGit2,
   LayoutDashboard,
   Link2,
+  SlidersHorizontal,
   Sparkles,
   UserRound,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ const ACTIVE_NAV_ITEMS = [
   { href: '/dashboard/experiences', label: 'Experiences', icon: Briefcase },
   { href: '/dashboard/skills', label: 'Skills', icon: Sparkles },
   { href: '/dashboard/links', label: 'Social Links', icon: Link2 },
+  { href: '/dashboard/settings', label: 'Settings', icon: SlidersHorizontal },
   { href: '/dashboard/preview', label: 'Preview', icon: Eye },
 ] as const;
 

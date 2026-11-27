@@ -1,6 +1,11 @@
 import { and, eq } from 'drizzle-orm';
 import { getDb, type Database } from '@/db';
-import { tenants, type TenantRow, type ThemeKey } from '@/db/schema';
+import {
+  tenants,
+  type SectionConfig,
+  type TenantRow,
+  type ThemeKey,
+} from '@/db/schema';
 import { normalizeUsernameSlug } from '@/lib/tenancy/reserved-slugs';
 
 export interface CreateTenantInput {
@@ -186,6 +191,42 @@ export async function updateTenantTheme(
     .update(tenants)
     .set({
       themeKey,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))
+    .returning();
+
+  return updated ?? null;
+}
+
+export async function updateTenantAccentColor(
+  tenantId: string,
+  userId: string,
+  accentColor: string,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const [updated] = await db
+    .update(tenants)
+    .set({
+      accentColor,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))
+    .returning();
+
+  return updated ?? null;
+}
+
+export async function updateTenantSectionConfig(
+  tenantId: string,
+  userId: string,
+  sectionConfig: SectionConfig,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const [updated] = await db
+    .update(tenants)
+    .set({
+      sectionConfig,
       updatedAt: new Date(),
     })
     .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))

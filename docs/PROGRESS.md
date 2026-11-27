@@ -26,7 +26,10 @@ Living handoff log so you can pick up this project seamlessly on another compute
 | **Skill Extraction Checkpoint** | **Complete** | Extracted 3 repo-local skills under `.agents/skills/`: `add-tenant-section`, `add-portfolio-theme`, and `db-migration`, and updated `AGENTS.md` Section 5. |
 | **M1.8 — Remaining Content Sections** | **Complete** | Implemented `Experiences`, `Skills`, and `Social Links` (`/dashboard/experiences`, `/dashboard/skills`, `/dashboard/links`) following `.agents/skills/add-tenant-section/SKILL.md`, wired repos into `queries.ts`, updated `MinimalTheme` date/proficiency formatting and Dashboard Overview counts, and added unit tests. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
 | **M1.9 — Bento Theme & Theme Switcher** | **Complete (Phase 1 MVP Done)** | Implemented `BentoTheme`, shared pure `src/components/themes/format.ts`, `ThemeRenderer` dispatch, `updateThemeSchema`, `updateTenantTheme`, `updateThemeAction`, and `ThemeSwitcherCard` in `/dashboard/profile`. Verified: zero forbidden imports in `src/components/themes/`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
-| **M2.1 — GitHub Public Repo Importer** | **Next Up (Phase 2)** | Unauthenticated GitHub REST client (`src/lib/github/client.ts`), repo picker modal in `/dashboard/projects`, and duplicate prevention via `(tenant_id, github_repo_id)`. |
+| **M2.1 — GitHub Public Repo Importer** | **Complete** | Implemented `src/lib/github/client.ts`, `src/lib/validation/github.ts`, `importGitHubProjects` + `listImportedGitHubRepoIdsByTenant` in `projects.repo.ts`, `src/server/actions/github.actions.ts`, `GitHubRepoImporter` on `/dashboard/projects`, and unit tests (`tests/unit/github.test.ts`). Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M2.2 — Section Visibility, Ordering & Accent** | **Complete** | Implemented `src/lib/validation/settings.ts`, `updateTenantAccentColor` & `updateTenantSectionConfig` in `tenants.repo.ts`, `src/server/actions/settings.actions.ts`, `AccentColorCard` on `/dashboard/profile`, `SectionOrderCard` on `/dashboard/settings`, Settings nav in `DashboardSidebar`, and unit tests (`tests/unit/settings.test.ts`). Verified: `pnpm next typegen`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M2.3 — Dynamic OpenGraph Cards** | **Complete** | Implemented `getSiteUrl()` in `src/lib/env.ts`, `src/lib/portfolio/og.ts`, `getPublishedOgSummaryByUsername()` in `src/lib/portfolio/queries.ts`, `src/app/u/[username]/opengraph-image.tsx` (`next/og`), `metadataBase` + OG/Twitter metadata wiring, and unit tests (`tests/unit/og.test.ts`). Verified: `pnpm next typegen`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
+| **M2.4 — Lightweight Privacy-Friendly Analytics** | **Next Up** | `src/app/api/analytics/route.ts` (Zod-validated, hostname-only referrer, zero PII/IPs), client beacon for `page_view` / `project_click` / `social_click` / `resume_click`, and summary cards on `/dashboard`. |
 
 ---
 
@@ -58,7 +61,8 @@ Living handoff log so you can pick up this project seamlessly on another compute
    pnpm install
    ```
    *(Requires Node 22/24 and `pnpm`.)*
-2. Create `.env.local` from `.env.example` and paste your 4 values from the Supabase dashboard (`folyn` project):
+2. Create `.env.local` from `.env.example` and paste your 5 values:
+   - `NEXT_PUBLIC_SITE_URL=http://localhost:3000` (set to your production URL on Vercel)
    - `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (**Connect -> Framework (Next.js) -> `.env.local`** or **Project Settings -> API Keys**)
    - `DATABASE_URL` (**Connect -> Direct -> Transaction pooler**, port `6543`)
    - `DIRECT_DATABASE_URL` (**Connect -> Direct -> Session pooler**, port `5432`)
@@ -67,4 +71,4 @@ Living handoff log so you can pick up this project seamlessly on another compute
    pnpm typecheck && pnpm lint && pnpm test && pnpm build
    ```
 4. Prompt your AI agent with:
-   > Read `AGENTS.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, and `docs/MILESTONES.md`, then continue with the next milestone (`M1.2`).
+   > Read `AGENTS.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, and `docs/MILESTONES.md`, then continue with the `Next Up` milestone in `docs/PROGRESS.md`.

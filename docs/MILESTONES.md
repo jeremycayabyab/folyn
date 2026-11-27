@@ -60,17 +60,17 @@ Each milestone is a small, testable vertical slice. After finishing each milesto
 
 ## Phase 2 — Builder & Developer Polish
 
-### M2.1 — GitHub Public Repository Importer
-- **Deliverables:** Unauthenticated GitHub REST client (`src/lib/github/client.ts`), repo picker modal in `/dashboard/projects`, and duplicate prevention via `(tenant_id, github_repo_id)`.
-- **Acceptance Criteria:** User enters a GitHub username, previews public repos, and imports selected repos into `projects` with zero duplicate entries on re-import.
+### M2.1 — GitHub Public Repository Importer (Complete)
+- [x] Unauthenticated GitHub REST client (`src/lib/github/client.ts`), Zod validation (`src/lib/validation/github.ts`), Server Actions (`src/server/actions/github.actions.ts`), repo picker in `/dashboard/projects` (`GitHubRepoImporter.tsx`), and duplicate prevention via `(tenant_id, github_repo_id)`.
+- [x] User enters a GitHub username, previews public repos (with fork filter), and imports selected repos into `projects` with zero duplicate entries on re-import.
 
-### M2.2 — Section Visibility, Ordering & CSS Accent Theming
-- **Deliverables:** `/dashboard/settings` UI to toggle visibility and reorder `section_config`, hex accent color picker in Profile, and `--portfolio-accent` CSS variable injection in `ThemeRenderer.tsx`.
-- **Acceptance Criteria:** Hidden sections do not render on `/u/[username]`; reordered sections and custom accent colors reflect in both `Minimal` and `Bento` themes.
+### M2.2 — Section Visibility, Ordering & CSS Accent Theming (Complete)
+- [x] `src/lib/validation/settings.ts`, `updateTenantAccentColor` & `updateTenantSectionConfig` in `src/server/repositories/tenants.repo.ts`, `src/server/actions/settings.actions.ts`, `/dashboard/settings` (`SectionOrderCard.tsx`), `AccentColorCard.tsx` in `/dashboard/profile`, Settings link in `DashboardSidebar.tsx`, and unit tests (`tests/unit/settings.test.ts`).
+- [x] Hidden sections do not render on `/u/[username]`; reordered sections and custom `--portfolio-accent` hex colors reflect in both `Minimal` and `Bento` themes.
 
-### M2.3 — Dynamic OpenGraph Cards
-- **Deliverables:** `src/app/u/[username]/opengraph-image.tsx` powered by `next/og`.
-- **Acceptance Criteria:** Published portfolios generate a crisp dynamic OG image containing display name, headline, and username; unpublished/unknown usernames return 404.
+### M2.3 — Dynamic OpenGraph Cards (Complete)
+- [x] `getSiteUrl()` in `src/lib/env.ts`, `src/lib/portfolio/og.ts`, `getPublishedOgSummaryByUsername()` in `src/lib/portfolio/queries.ts`, `src/app/u/[username]/opengraph-image.tsx` powered by `next/og`, `metadataBase` + OpenGraph/Twitter metadata in `layout.tsx` and `/u/[username]/page.tsx`, and unit tests (`tests/unit/og.test.ts`).
+- [x] Published portfolios generate a crisp dynamic 1200x630 PNG card containing display name, headline, and username; unpublished/unknown usernames return 404.
 
 ### M2.4 — Lightweight Privacy-Friendly Analytics
 - **Deliverables:** `src/app/api/analytics/route.ts` (Zod-validated, hostname-only referrer, zero PII/IPs), client beacon for `page_view` / `project_click` / `social_click` / `resume_click`, and summary cards on `/dashboard`.

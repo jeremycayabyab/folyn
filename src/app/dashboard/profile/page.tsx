@@ -1,3 +1,4 @@
+import { AccentColorCard } from '@/components/dashboard/AccentColorCard';
 import { AvatarUploadCard } from '@/components/dashboard/AvatarUploadCard';
 import { ProfileEditorForm } from '@/components/dashboard/ProfileEditorForm';
 import { ThemeSwitcherCard } from '@/components/dashboard/ThemeSwitcherCard';
@@ -20,6 +21,8 @@ export default async function DashboardProfilePage() {
       </div>
 
       <ThemeSwitcherCard initialThemeKey={tenant.themeKey} />
+
+      <AccentColorCard initialAccentColor={tenant.accentColor} />
 
       <AvatarUploadCard
         avatarUrl={tenant.avatarUrl}

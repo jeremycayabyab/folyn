@@ -1,5 +1,6 @@
 import { getDb, type Database } from '@/db';
 import type { TenantRow } from '@/db/schema';
+import { buildOgCardData, type OgCardData } from '@/lib/portfolio/og';
 import {
   buildPortfolioViewModel,
   type PortfolioViewModel,
@@ -51,6 +52,27 @@ export async function getPublicPortfolioByUsername(
   }
 
   return loadTenantPortfolioData(tenant, db);
+}
+
+/**
+ * Lightweight published-only summary for dynamic OpenGraph card generation.
+ * Enforces `is_published = true` and avoids unnecessary child-table queries.
+ */
+export async function getPublishedOgSummaryByUsername(
+  rawUsername: string,
+  db: Database = getDb(),
+): Promise<OgCardData | null> {
+  const resolved = resolveTenantFromPathParam(rawUsername);
+  if (!resolved) {
+    return null;
+  }
+
+  const tenant = await findPublishedTenantByUsername(resolved.username, db);
+  if (!tenant) {
+    return null;
+  }
+
+  return buildOgCardData(tenant);
 }
 
 /**

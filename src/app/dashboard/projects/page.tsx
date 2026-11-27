@@ -1,3 +1,4 @@
+import { GitHubRepoImporter } from '@/components/dashboard/GitHubRepoImporter';
 import { ProjectForm } from '@/components/dashboard/ProjectForm';
 import { ProjectItemCard } from '@/components/dashboard/ProjectItemCard';
 import {
@@ -13,10 +14,18 @@ import { listProjectsByTenant } from '@/server/repositories/projects.repo';
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardProjectsPage() {
-  const { tenant } = await requireOwnedTenant({
+  const { user, tenant } = await requireOwnedTenant({
     nextPath: '/dashboard/projects',
   });
   const projectList = await listProjectsByTenant(tenant.id);
+
+  const metadata = user.user_metadata as Record<string, unknown> | undefined;
+  const defaultGitHubUsername =
+    typeof metadata?.user_name === 'string' ? metadata.user_name : '';
+
+  const importedGitHubRepoIds = projectList.flatMap((project) =>
+    project.githubRepoId !== null ? [project.githubRepoId] : [],
+  );
 
   return (
     <div className="space-y-6">
@@ -27,6 +36,11 @@ export default async function DashboardProjectsPage() {
           technical highlights.
         </p>
       </div>
+
+      <GitHubRepoImporter
+        defaultUsername={defaultGitHubUsername}
+        initialImportedRepoIds={importedGitHubRepoIds}
+      />
 
       <Card>
         <CardHeader>
@@ -51,8 +65,8 @@ export default async function DashboardProjectsPage() {
         {projectList.length === 0 ? (
           <Card>
             <CardContent className="py-10 text-center text-sm text-muted-foreground">
-              No projects added yet. Use the form above to add your first
-              project.
+              No projects added yet. Import repositories from GitHub or use the
+              form above to add your first project.
             </CardContent>
           </Card>
         ) : (
