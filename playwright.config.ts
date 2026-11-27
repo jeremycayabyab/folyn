@@ -1,7 +1,10 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 3000;
+const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+const hasProductionBuild = existsSync(path.join(__dirname, '.next/BUILD_ID'));
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -19,12 +22,15 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: process.env.CI
-      ? `pnpm start --hostname 127.0.0.1 --port ${PORT}`
-      : `pnpm dev --hostname 127.0.0.1 --port ${PORT}`,
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command:
+          process.env.CI || hasProductionBuild
+            ? `pnpm exec next start --hostname 127.0.0.1 --port ${PORT}`
+            : `pnpm exec next dev --hostname 127.0.0.1 --port ${PORT}`,
+        url: BASE_URL,
+        reuseExistingServer: false,
+        timeout: 120_000,
+      },
 });

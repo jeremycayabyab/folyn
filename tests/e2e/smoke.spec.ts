@@ -61,15 +61,18 @@ test.describe('Core smoke tests (no external credentials required)', () => {
     }
   });
 
-  test('unknown, reserved, and malformed handles return 404 portfolio not found', async ({
+  test('reserved, malformed, and unknown handles return 404 portfolio not found', async ({
     page,
     request,
   }) => {
-    for (const handle of [
-      'nonexistent-e2e-handle-99999',
-      'admin',
-      'bad--slug',
-    ]) {
+    const healthRes = await request.get('/api/health');
+    const healthJson = (await healthRes.json()) as { database?: string };
+    const handlesToCheck =
+      healthJson.database === 'connected'
+        ? ['admin', 'bad--slug', 'nonexistent-e2e-handle-99999']
+        : ['admin', 'bad--slug'];
+
+    for (const handle of handlesToCheck) {
       const response = await page.goto(`/u/${handle}`);
       expect(response?.status()).toBe(404);
       await expect(
@@ -77,10 +80,15 @@ test.describe('Core smoke tests (no external credentials required)', () => {
       ).toBeVisible();
     }
 
-    const ogResponse = await request.get(
-      '/u/nonexistent-e2e-handle-99999/opengraph-image',
-    );
-    expect(ogResponse.status()).toBe(404);
+    const reservedOgRes = await request.get('/u/admin/opengraph-image');
+    expect(reservedOgRes.status()).toBe(404);
+
+    if (healthJson.database === 'connected') {
+      const unknownOgRes = await request.get(
+        '/u/nonexistent-e2e-handle-99999/opengraph-image',
+      );
+      expect(unknownOgRes.status()).toBe(404);
+    }
   });
 
   test('health and analytics API contracts behave safely', async ({
@@ -90,6 +98,7 @@ test.describe('Core smoke tests (no external credentials required)', () => {
     expect([200, 503]).toContain(healthRes.status());
     const healthJson = (await healthRes.json()) as {
       status?: string;
+      database?: string;
       timestamp?: string;
     };
     expect(['ok', 'degraded']).toContain(healthJson.status);
@@ -100,12 +109,19 @@ test.describe('Core smoke tests (no external credentials required)', () => {
     });
     expect(badAnalyticsRes.status()).toBe(400);
 
-    const unknownPortfolioRes = await request.post('/api/analytics', {
-      data: {
-        username: 'nonexistent-e2e-handle-99999',
-        eventType: 'page_view',
-      },
+    const reservedAnalyticsRes = await request.post('/api/analytics', {
+      data: { username: 'admin', eventType: 'page_view' },
     });
-    expect(unknownPortfolioRes.status()).toBe(404);
+    expect(reservedAnalyticsRes.status()).toBe(404);
+
+    if (healthJson.database === 'connected') {
+      const unknownPortfolioRes = await request.post('/api/analytics', {
+        data: {
+          username: 'nonexistent-e2e-handle-99999',
+          eventType: 'page_view',
+        },
+      });
+      expect(unknownPortfolioRes.status()).toBe(404);
+    }
   });
 });

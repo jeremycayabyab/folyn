@@ -88,9 +88,9 @@ Each milestone is a small, testable vertical slice. After finishing each milesto
 - [x] `@playwright/test` (`1.65.1`), `playwright.config.ts`, Vitest `tests/e2e/**` exclusion, ESLint ignores for `playwright-report/**` & `test-results/**`, `tests/e2e/smoke.spec.ts` (zero-secret landing, auth navigation, unauthenticated protected-route redirects, public 404/reserved-slug checks, `/api/health` & `/api/analytics` API contracts), plus opt-in `tests/e2e/public-portfolio.spec.ts` (`E2E_PUBLIC_USERNAME`) and `tests/e2e/authenticated-dashboard.spec.ts` (`E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD`).
 - [x] `pnpm test:e2e` executes reliably against the local Next.js server with zero external credential requirements for core smoke checks.
 
-### M3.3 — GitHub Actions CI & Vercel Cron Health Check
-- **Deliverables:** `.github/workflows/ci.yml` (`typecheck`, `lint`, `test`, `build`) and `vercel.json` scheduling a polite periodic `GET /api/health` check (e.g., every 4 days).
-- **Acceptance Criteria:** Every push/PR runs automated verification in GitHub Actions with \$0 CI cost (public repo).
+### M3.3 — GitHub Actions CI & Vercel Cron Health Check (Complete)
+- [x] `.github/workflows/ci.yml` (`next typegen`, `typecheck`, `lint`, `test`, `build`, Playwright Chromium E2E), `vercel.json` scheduling `GET /api/health` every 4 days (`0 0 */4 * *`), zero-DB CI-safe smoke checks (`tests/e2e/smoke.spec.ts`), and `tests/unit/ci-config.test.ts`.
+- [x] Every push/PR runs automated verification in GitHub Actions with \$0 CI cost (public repo).
 
 ### M3.4 — Documentation & Vercel Deployment Checklist
 - **Deliverables:** Polished `README.md` with architecture diagram, local setup guide, environment variable docs, and step-by-step Vercel Hobby + Supabase production checklist (production Auth redirect URLs + GitHub OAuth app).
