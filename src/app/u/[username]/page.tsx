@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { PortfolioAnalyticsTracker } from '@/components/portfolio/PortfolioAnalyticsTracker';
 import { ThemeRenderer } from '@/components/themes/ThemeRenderer';
 import { getPublicPortfolioByUsername } from '@/lib/portfolio/queries';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
@@ -55,5 +56,9 @@ export default async function PublicPortfolioPage({
     notFound();
   }
 
-  return <ThemeRenderer portfolio={portfolio} />;
+  return (
+    <PortfolioAnalyticsTracker username={portfolio.username}>
+      <ThemeRenderer portfolio={portfolio} />
+    </PortfolioAnalyticsTracker>
+  );
 }

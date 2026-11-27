@@ -72,9 +72,9 @@ Each milestone is a small, testable vertical slice. After finishing each milesto
 - [x] `getSiteUrl()` in `src/lib/env.ts`, `src/lib/portfolio/og.ts`, `getPublishedOgSummaryByUsername()` in `src/lib/portfolio/queries.ts`, `src/app/u/[username]/opengraph-image.tsx` powered by `next/og`, `metadataBase` + OpenGraph/Twitter metadata in `layout.tsx` and `/u/[username]/page.tsx`, and unit tests (`tests/unit/og.test.ts`).
 - [x] Published portfolios generate a crisp dynamic 1200x630 PNG card containing display name, headline, and username; unpublished/unknown usernames return 404.
 
-### M2.4 — Lightweight Privacy-Friendly Analytics
-- **Deliverables:** `src/app/api/analytics/route.ts` (Zod-validated, hostname-only referrer, zero PII/IPs), client beacon for `page_view` / `project_click` / `social_click` / `resume_click`, and summary cards on `/dashboard`.
-- **Acceptance Criteria:** Public portfolio interactions record compact rows in `analytics_events` for published tenants only; dashboard shows view & click counts scoped to the signed-in owner.
+### M2.4 — Lightweight Privacy-Friendly Analytics (Complete — Phase 2 Done)
+- [x] `src/lib/validation/analytics.ts`, `src/server/repositories/analytics.repo.ts`, `src/app/api/analytics/route.ts` (Zod-validated, hostname-only referrer, zero PII/IPs), proxy bypass for `/api/analytics`, pure `data-analytics-*` attributes in `MinimalTheme` & `BentoTheme`, `PortfolioAnalyticsTracker.tsx` beacon on `/u/[username]`, `AnalyticsSummaryCard.tsx` on `/dashboard`, and unit tests (`tests/unit/analytics.test.ts`).
+- [x] Public portfolio interactions record compact rows in `analytics_events` for published tenants only (drafts/unknown return 404); dashboard shows view, click, and top-referrer counts scoped to the signed-in owner.
 
 ---
 

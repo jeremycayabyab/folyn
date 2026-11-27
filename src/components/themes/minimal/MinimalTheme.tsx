@@ -81,6 +81,7 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                   href={profile.resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-analytics-event="resume_click"
                   className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
                   style={{ backgroundColor: 'var(--portfolio-accent)' }}
                 >
@@ -185,6 +186,8 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                                       href={project.liveUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
+                                      data-analytics-event="project_click"
+                                      data-analytics-target-id={project.id}
                                       className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
                                       style={{ color: 'var(--portfolio-accent)' }}
                                     >
@@ -197,6 +200,8 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                                       href={project.repoUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
+                                      data-analytics-event="project_click"
+                                      data-analytics-target-id={project.id}
                                       className="inline-flex items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-foreground"
                                     >
                                       Source code
@@ -322,6 +327,8 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                               ? undefined
                               : 'noopener noreferrer'
                           }
+                          data-analytics-event="social_click"
+                          data-analytics-target-id={link.id}
                           className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
                         >
                           <span>{link.label}</span>

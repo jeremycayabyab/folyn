@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CheckCircle2, Circle, ArrowRight } from 'lucide-react';
+import { AnalyticsSummaryCard } from '@/components/dashboard/AnalyticsSummaryCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +12,7 @@ import {
 } from '@/components/ui/card';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
+import { getTenantAnalyticsSummary } from '@/server/repositories/analytics.repo';
 import { listExperiencesByTenant } from '@/server/repositories/experiences.repo';
 import { listProjectsByTenant } from '@/server/repositories/projects.repo';
 import { listSkillsByTenant } from '@/server/repositories/skills.repo';
@@ -20,13 +22,19 @@ export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
   const { tenant } = await requireOwnedTenant({ nextPath: '/dashboard' });
-  const [projectList, experienceList, skillList, socialLinkList] =
-    await Promise.all([
-      listProjectsByTenant(tenant.id),
-      listExperiencesByTenant(tenant.id),
-      listSkillsByTenant(tenant.id),
-      listSocialLinksByTenant(tenant.id),
-    ]);
+  const [
+    projectList,
+    experienceList,
+    skillList,
+    socialLinkList,
+    analyticsSummary,
+  ] = await Promise.all([
+    listProjectsByTenant(tenant.id),
+    listExperiencesByTenant(tenant.id),
+    listSkillsByTenant(tenant.id),
+    listSocialLinksByTenant(tenant.id),
+    getTenantAnalyticsSummary(tenant.id),
+  ]);
   const portfolioPath = getPublicPortfolioPath(tenant.username);
 
   const checklist = [
@@ -161,6 +169,11 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <AnalyticsSummaryCard
+        summary={analyticsSummary}
+        isPublished={tenant.isPublished}
+      />
     </div>
   );
 }

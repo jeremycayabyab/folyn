@@ -27,6 +27,10 @@ function redirectWithCookies(
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
 
+  if (pathname === '/api/analytics' || pathname === '/api/health') {
+    return NextResponse.next();
+  }
+
   if (!hasPublicSupabaseEnv()) {
     if (isProtectedPath(pathname)) {
       const loginUrl = new URL('/login', request.url);

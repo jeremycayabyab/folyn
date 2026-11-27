@@ -90,6 +90,7 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-analytics-event="resume_click"
                     className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
                     style={{ backgroundColor: 'var(--portfolio-accent)' }}
                   >
@@ -255,6 +256,8 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                                     href={project.liveUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    data-analytics-event="project_click"
+                                    data-analytics-target-id={project.id}
                                     className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
                                     style={{ color: 'var(--portfolio-accent)' }}
                                   >
@@ -267,6 +270,8 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                                     href={project.repoUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    data-analytics-event="project_click"
+                                    data-analytics-target-id={project.id}
                                     className="inline-flex items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-foreground"
                                   >
                                     Source code
@@ -402,6 +407,8 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                             href={link.url}
                             target={isMailto ? undefined : '_blank'}
                             rel={isMailto ? undefined : 'noopener noreferrer'}
+                            data-analytics-event="social_click"
+                            data-analytics-target-id={link.id}
                             className="flex items-center justify-between rounded-2xl border bg-card px-4 py-3.5 text-sm font-medium shadow-xs transition-colors hover:bg-muted/60"
                           >
                             <div className="min-w-0">
