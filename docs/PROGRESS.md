@@ -33,7 +33,7 @@ Living handoff log so you can pick up this project seamlessly on another compute
 | **M3.1 — Automated Unit & Tenant-Isolation Tests (Vitest)** | **Complete** | Added in-memory PGlite Postgres harness (`tests/integration/helpers/*`), cross-tenant isolation & draft-safety & `requireOwnedTenant()` integration suites (`tests/integration/*`), `tests/unit/url-and-reorder.test.ts`, and `test:unit` / `test:integration` scripts. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
 | **M3.2 — End-to-End Smoke Tests (Playwright)** | **Complete** | Installed `@playwright/test`, configured `playwright.config.ts` + Vitest/ESLint exclusions, and created `tests/e2e/smoke.spec.ts` (zero-secret smoke checks for landing, auth routes, protected redirects, 404/reserved handles, and API contracts) plus opt-in `public-portfolio.spec.ts` and `authenticated-dashboard.spec.ts`. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. |
 | **M3.3 — GitHub Actions CI & Vercel Cron Health Check** | **Complete** | Created `.github/workflows/ci.yml` (`next typegen`, `typecheck`, `lint`, `test`, `build`, `test:e2e`), `vercel.json` (`GET /api/health` cron `0 0 */4 * *`), zero-DB-safe `tests/e2e/smoke.spec.ts`, and `tests/unit/ci-config.test.ts`. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. |
-| **M3.4 — Documentation & Vercel Deployment Checklist** | **Next Up** | Polished `README.md` with architecture diagram, local setup guide, environment variable docs, and step-by-step Vercel Hobby + Supabase production checklist (production Auth redirect URLs + GitHub OAuth app). |
+| **M3.4 — Documentation & Vercel Deployment Checklist** | **Complete (Phases 0–3 Code Complete)** | Created `README.md` (architecture diagram, local `pnpm` setup, env vars, testing, and Vercel Hobby + Supabase production checklist) and updated `docs/PROGRESS.md` & `docs/MILESTONES.md`. Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`. |
 
 ---
 
@@ -57,6 +57,9 @@ Living handoff log so you can pick up this project seamlessly on another compute
 - [x] Configure Supabase Auth URLs (`Site URL: http://localhost:3000`, Redirect URL: `http://localhost:3000/auth/callback`) — verified for `M1.3`.
 - [x] Create GitHub OAuth App (`folyn(local)`) & connect to Supabase Auth GitHub provider — verified live OAuth redirect to `github.com`.
 - [x] Create Supabase Storage bucket `portfolio-assets` (Public, `2 MB` max, `image/jpeg, image/png, image/webp`) + owner-scoped RLS policies — completed for `M1.5`.
+- [ ] Import `jeremycayabyab/folyn` to Vercel Hobby & set the 5 production environment variables (`NEXT_PUBLIC_APP_URL` = live domain).
+- [ ] Add `https://<your-vercel-domain>/auth/callback` (and update Site URL) in Supabase Auth -> URL Configuration.
+- [ ] Run post-deploy live smoke checks (`/api/health`, `/login`, `/dashboard`, `/u/[username]`, `/u/[username]/opengraph-image`).
 
 ---
 

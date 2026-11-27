@@ -92,6 +92,6 @@ Each milestone is a small, testable vertical slice. After finishing each milesto
 - [x] `.github/workflows/ci.yml` (`next typegen`, `typecheck`, `lint`, `test`, `build`, Playwright Chromium E2E), `vercel.json` scheduling `GET /api/health` every 4 days (`0 0 */4 * *`), zero-DB CI-safe smoke checks (`tests/e2e/smoke.spec.ts`), and `tests/unit/ci-config.test.ts`.
 - [x] Every push/PR runs automated verification in GitHub Actions with \$0 CI cost (public repo).
 
-### M3.4 — Documentation & Vercel Deployment Checklist
-- **Deliverables:** Polished `README.md` with architecture diagram, local setup guide, environment variable docs, and step-by-step Vercel Hobby + Supabase production checklist (production Auth redirect URLs + GitHub OAuth app).
-- **Acceptance Criteria:** Project deploys cleanly to Vercel Hobby at \$0/month and passes live smoke checks.
+### M3.4 — Documentation & Vercel Deployment Checklist (Complete — Roadmap Ready for Live Deploy)
+- [x] Polished `README.md` with Mermaid architecture diagram, local `pnpm` setup guide, environment variable docs, test commands, and step-by-step Vercel Hobby + Supabase production checklist.
+- [ ] Live Vercel Hobby deployment & production smoke checks (checklist in `README.md` and `docs/PROGRESS.md` Section 4).
