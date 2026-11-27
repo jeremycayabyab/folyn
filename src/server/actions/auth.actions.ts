@@ -2,18 +2,13 @@
 
 import { redirect } from 'next/navigation';
 import { sanitizeNextPath } from '@/lib/auth/redirect';
+import { getSiteUrl } from '@/lib/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import {
   loginSchema,
   signupSchema,
   type AuthActionState,
 } from '@/lib/validation/auth';
-
-function getAppOrigin(): string {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  const origin = configured || 'http://localhost:3000';
-  return origin.replace(/\/+$/, '');
-}
 
 export async function signInWithEmailAction(
   _prevState: AuthActionState,
@@ -69,7 +64,7 @@ export async function signUpWithEmailAction(
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${getAppOrigin()}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${getSiteUrl().origin}/auth/callback?next=/onboarding`,
     },
   });
 
@@ -101,7 +96,7 @@ export async function signInWithGitHubAction(
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'github',
     options: {
-      redirectTo: `${getAppOrigin()}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+      redirectTo: `${getSiteUrl().origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
     },
   });
 

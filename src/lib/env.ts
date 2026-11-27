@@ -35,7 +35,7 @@ export function getDatabaseUrl(): string {
 }
 
 export function getSiteUrl(): URL {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const explicit = process.env.NEXT_PUBLIC_APP_URL?.trim();
   const vercelHost = process.env.VERCEL_URL?.trim();
   const raw =
     explicit || (vercelHost ? `https://${vercelHost}` : 'http://localhost:3000');

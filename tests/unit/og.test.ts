@@ -12,15 +12,15 @@ vi.mock('@/lib/portfolio/queries', () => ({
   getPublishedOgSummaryByUsername: vi.fn(),
 }));
 
-const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const originalAppUrl = process.env.NEXT_PUBLIC_APP_URL;
 const originalVercelUrl = process.env.VERCEL_URL;
 
 afterEach(() => {
   vi.clearAllMocks();
-  if (originalSiteUrl === undefined) {
-    delete process.env.NEXT_PUBLIC_SITE_URL;
+  if (originalAppUrl === undefined) {
+    delete process.env.NEXT_PUBLIC_APP_URL;
   } else {
-    process.env.NEXT_PUBLIC_SITE_URL = originalSiteUrl;
+    process.env.NEXT_PUBLIC_APP_URL = originalAppUrl;
   }
   if (originalVercelUrl === undefined) {
     delete process.env.VERCEL_URL;
@@ -30,22 +30,22 @@ afterEach(() => {
 });
 
 describe('getSiteUrl', () => {
-  it('prefers explicit NEXT_PUBLIC_SITE_URL when valid', () => {
-    process.env.NEXT_PUBLIC_SITE_URL = 'https://folyn.vercel.app';
+  it('prefers explicit NEXT_PUBLIC_APP_URL when valid', () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://folyn.vercel.app';
     process.env.VERCEL_URL = 'preview-123.vercel.app';
 
     expect(getSiteUrl().toString()).toBe('https://folyn.vercel.app/');
   });
 
   it('falls back to VERCEL_URL with https scheme', () => {
-    delete process.env.NEXT_PUBLIC_SITE_URL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
     process.env.VERCEL_URL = 'folyn-git-main.vercel.app';
 
     expect(getSiteUrl().toString()).toBe('https://folyn-git-main.vercel.app/');
   });
 
   it('falls back to localhost on missing or invalid URL', () => {
-    process.env.NEXT_PUBLIC_SITE_URL = 'not a valid url';
+    process.env.NEXT_PUBLIC_APP_URL = 'not a valid url';
     delete process.env.VERCEL_URL;
 
     expect(getSiteUrl().toString()).toBe('http://localhost:3000/');

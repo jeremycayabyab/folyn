@@ -44,6 +44,9 @@ Living handoff log so you can pick up this project seamlessly on another compute
   - `typescript` is pinned to `<6.1.0` (`6.0.3`) because `typescript-eslint@8.x` (via `eslint-config-next@16.4.6`) does not yet support TypeScript 7.0.
   - `eslint` is pinned to `^9`.
 - **Next.js 16 Convention Confirmed:** Next.js `16.4.6` uses `src/proxy.ts` (`export async function proxy(request: NextRequest)`) instead of deprecated `middleware.ts`.
+- **Route Typegen Before Typecheck:** Run `pnpm next typegen` before `pnpm typecheck` whenever adding new App Router routes so `.next/dev/types/validator.ts` stays in sync.
+- **Env Single Source of Truth:** All app environment variables live in `src/lib/env.ts` and `.env.example`, and must stay documented in Section 5 below (guarded by `tests/unit/env-sync.test.ts`).
+- **Zero-Secret Test Suites:** `pnpm test` runs offline via PGlite in-process Postgres (zero live DB required), and `pnpm test:e2e` runs zero-secret core Playwright smoke checks once Chromium is installed (`pnpm exec playwright install chromium`).
 
 ---
 
@@ -57,21 +60,22 @@ Living handoff log so you can pick up this project seamlessly on another compute
 ---
 
 ## 5. How to Resume on Your Personal Computer
-1. Clone the repository and install dependencies:
+1. Clone the repository, install dependencies, and download the Playwright Chromium binary:
    ```bash
    git clone https://github.com/jeremycayabyab/folyn.git
    cd folyn
    pnpm install
+   pnpm exec playwright install chromium
    ```
    *(Requires Node 22/24 and `pnpm`.)*
 2. Create `.env.local` from `.env.example` and paste your 5 values:
-   - `NEXT_PUBLIC_SITE_URL=http://localhost:3000` (set to your production URL on Vercel)
+   - `NEXT_PUBLIC_APP_URL=http://localhost:3000` (set to your production URL on Vercel)
    - `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (**Connect -> Framework (Next.js) -> `.env.local`** or **Project Settings -> API Keys**)
    - `DATABASE_URL` (**Connect -> Direct -> Transaction pooler**, port `6543`)
    - `DIRECT_DATABASE_URL` (**Connect -> Direct -> Session pooler**, port `5432`)
-3. Verify your local environment is healthy:
+3. Verify your local environment is healthy (`pnpm test` runs offline via PGlite; core `pnpm test:e2e` requires no test credentials, while `E2E_PUBLIC_USERNAME` / `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD` enable optional live specs):
    ```bash
-   pnpm typecheck && pnpm lint && pnpm test && pnpm build
+   pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e
    ```
 4. Prompt your AI agent with:
    > Read `AGENTS.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, and `docs/MILESTONES.md`, then continue with the `Next Up` milestone in `docs/PROGRESS.md`.

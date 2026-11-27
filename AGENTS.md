@@ -36,6 +36,7 @@ Run these checks before marking a milestone complete:
 - `pnpm build` — Production Next.js build verification
 - `pnpm db:generate` — Generate Drizzle SQL migrations from `src/db/schema`
 - `pnpm db:migrate` — Apply migrations via `DIRECT_DATABASE_URL`
+- **Handoff & Env Hygiene:** Centralize all new or changed environment variables in `src/lib/env.ts`, add them to `.env.example`, and update fresh-machine setup steps in `docs/PROGRESS.md` Section 5 (enforced automatically by `tests/unit/env-sync.test.ts`).
 
 ## 5. Repo-Local Skills (`.agents/skills/`)
 Proven workflows from `M1.2`, `M1.6`, and `M1.7` are codified as repo-local runbooks under `.agents/skills/`:
