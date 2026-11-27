@@ -80,9 +80,9 @@ Each milestone is a small, testable vertical slice. After finishing each milesto
 
 ## Phase 3 — Production Polish
 
-### M3.1 — Automated Unit & Tenant-Isolation Tests (Vitest)
-- **Deliverables:** Unit tests (`tests/unit/*` for slug validation, reserved slugs, URL sanitization, `PortfolioViewModel` mapper) and integration tests (`tests/integration/*` verifying cross-tenant read/update/delete rejection and draft 404 safety).
-- **Acceptance Criteria:** `pnpm test` passes 100% with explicit tests proving Tenant A cannot access or mutate Tenant B's records.
+### M3.1 — Automated Unit & Tenant-Isolation Tests (Vitest) (Complete)
+- [x] Unit tests (`tests/unit/*` covering slug validation, reserved slugs, URL sanitization, `swapOrderedItems`, and `PortfolioViewModel` mapper) and in-memory PGlite Postgres integration tests (`tests/integration/helpers/*`, `tenant-isolation.test.ts`, `draft-safety.test.ts`, `require-owned-tenant.test.ts`).
+- [x] `pnpm test` (`test:unit` + `test:integration`) passes 100% with explicit tests proving Tenant B cannot access or mutate Tenant A's records and drafts return 404.
 
 ### M3.2 — End-to-End Smoke Tests (Playwright)
 - **Deliverables:** `playwright.config.ts` and `tests/e2e/*` covering auth redirect, onboarding slug validation, project CRUD, preview, publish, and public `/u/[username]` rendering.
