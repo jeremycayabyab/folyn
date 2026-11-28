@@ -51,11 +51,6 @@ export function SkillItemCard({ skill, isFirst, isLast }: SkillItemCardProps) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold tracking-tight">{skill.name}</span>
           <Badge variant="secondary">{skill.category}</Badge>
-          {skill.proficiency ? (
-            <Badge variant="outline" className="font-mono text-[11px] capitalize">
-              {skill.proficiency}
-            </Badge>
-          ) : null}
         </div>
 
         <SectionItemControls

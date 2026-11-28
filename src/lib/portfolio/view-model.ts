@@ -8,7 +8,6 @@ import {
   type ProjectRow,
   type SectionConfig,
   type SectionConfigItem,
-  type SkillProficiency,
   type SkillRow,
   type SocialLinkRow,
   type TenantRow,
@@ -105,7 +104,6 @@ export interface PortfolioViewModel {
     id: string;
     name: string;
     category: string;
-    proficiency: SkillProficiency | null;
   }>;
   socialLinks: Array<{
     id: string;
@@ -267,7 +265,6 @@ export function buildPortfolioViewModel(
       id: skill.id,
       name: skill.name,
       category: skill.category,
-      proficiency: skill.proficiency,
     })),
     socialLinks: socialLinks.flatMap((link) => {
       const safeUrl = sanitizeUrl(link.url, { allowMailto: true });

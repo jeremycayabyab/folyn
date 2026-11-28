@@ -548,14 +548,9 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                               <Badge
                                 key={skill.id}
                                 variant="secondary"
-                                className="gap-1.5 font-mono text-xs"
+                                className="font-mono text-xs"
                               >
-                                <span>{skill.name}</span>
-                                {skill.proficiency ? (
-                                  <span className="text-[10px] font-normal text-muted-foreground capitalize">
-                                    · {skill.proficiency}
-                                  </span>
-                                ) : null}
+                                {skill.name}
                               </Badge>
                             ))}
                           </div>

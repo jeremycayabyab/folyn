@@ -306,12 +306,12 @@ describe('Tenant isolation — experiences, skills, social links', () => {
     const db = getTestDb();
     const skillA = await createSkill(
       tenantA.id,
-      { name: 'TypeScript', category: 'Languages', proficiency: 'core' },
+      { name: 'TypeScript', category: 'Languages' },
       db,
     );
     await createSkill(
       tenantA.id,
-      { name: 'Go', category: 'Languages', proficiency: null },
+      { name: 'Go', category: 'Languages' },
       db,
     );
 
@@ -320,7 +320,7 @@ describe('Tenant isolation — experiences, skills, social links', () => {
       await updateSkill(
         tenantB.id,
         skillA.id,
-        { name: 'Hijacked', category: 'X', proficiency: null },
+        { name: 'Hijacked', category: 'X' },
         db,
       ),
     ).toBeNull();
@@ -333,7 +333,7 @@ describe('Tenant isolation — experiences, skills, social links', () => {
     // Unique skill names are scoped per tenant, not global.
     const skillB = await createSkill(
       tenantB.id,
-      { name: 'TypeScript', category: 'Languages', proficiency: null },
+      { name: 'TypeScript', category: 'Languages' },
       db,
     );
     expect(skillB.tenantId).toBe(tenantB.id);

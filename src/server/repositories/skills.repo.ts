@@ -1,12 +1,11 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { getDb, type Database } from '@/db';
-import { skills, type SkillProficiency, type SkillRow } from '@/db/schema';
+import { skills, type SkillRow } from '@/db/schema';
 import { swapOrderedItems } from '@/server/repositories/reorder-helper';
 
 export interface SkillMutationInput {
   name: string;
   category: string;
-  proficiency: SkillProficiency | null;
 }
 
 export async function listSkillsByTenant(
@@ -43,7 +42,7 @@ export async function createSkill(
       tenantId,
       name: input.name,
       category: input.category,
-      proficiency: input.proficiency,
+      proficiency: null,
       sortOrder: nextOrder,
     })
     .returning();
@@ -66,7 +65,7 @@ export async function updateSkill(
     .set({
       name: input.name,
       category: input.category,
-      proficiency: input.proficiency,
+      proficiency: null,
       updatedAt: new Date(),
     })
     .where(and(eq(skills.id, skillId), eq(skills.tenantId, tenantId)))

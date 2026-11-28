@@ -27,7 +27,6 @@ const ROUTE = '/dashboard/skills';
 const SKILL_FIELDS: ReadonlySet<string> = new Set<SkillFieldName>([
   'name',
   'category',
-  'proficiency',
 ]);
 
 function parseSkillFormData(
@@ -38,7 +37,6 @@ function parseSkillFormData(
   const parsed = skillFormSchema.safeParse({
     name: getFormString(formData, 'name'),
     category: getFormString(formData, 'category'),
-    proficiency: getFormString(formData, 'proficiency'),
   });
 
   if (!parsed.success) {

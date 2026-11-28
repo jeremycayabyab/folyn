@@ -6,10 +6,7 @@ import type { SkillRow } from '@/db/schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  SKILL_PROFICIENCIES,
-  type SkillActionState,
-} from '@/lib/validation/skill';
+import type { SkillActionState } from '@/lib/validation/skill';
 import {
   createSkillAction,
   updateSkillAction,
@@ -88,7 +85,7 @@ export function SkillForm({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor={`${idPrefix}-name`}>Skill</Label>
           <Input
@@ -122,30 +119,6 @@ export function SkillForm({
           {state.fieldErrors?.category ? (
             <p className="text-xs text-destructive">
               {state.fieldErrors.category}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor={`${idPrefix}-proficiency`}>
-            Proficiency (optional)
-          </Label>
-          <select
-            id={`${idPrefix}-proficiency`}
-            name="proficiency"
-            defaultValue={initialSkill?.proficiency ?? ''}
-            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-          >
-            <option value="">Not specified</option>
-            {SKILL_PROFICIENCIES.map((level) => (
-              <option key={level} value={level}>
-                {level.charAt(0).toUpperCase() + level.slice(1)}
-              </option>
-            ))}
-          </select>
-          {state.fieldErrors?.proficiency ? (
-            <p className="text-xs text-destructive">
-              {state.fieldErrors.proficiency}
             </p>
           ) : null}
         </div>
