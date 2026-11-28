@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
@@ -10,17 +10,14 @@ import * as schema from '@/db/schema';
  * Runs the real Drizzle migration SQL so tests exercise the exact production schema,
  * constraints, and indexes — with zero network access and zero cost.
  *
- * RLS policies (`0001_rls_policies.sql`) depend on Supabase's `auth` schema and are
+ * RLS policies (`*_rls*.sql`) depend on Supabase's `auth` schema and are
  * intentionally skipped: the app's primary boundary is `requireOwnedTenant()` +
  * tenant-scoped repository queries, which is exactly what these tests prove.
  *
  * IMPORTANT: This module must NOT import repositories or anything that imports `@/db`,
  * because `vi.mock('@/db', ...)` factories import it to redirect `getDb()` here.
  */
-const MIGRATION_FILE = path.resolve(
-  __dirname,
-  '../../../src/db/migrations/0000_init_schema.sql',
-);
+const MIGRATIONS_DIR = path.resolve(__dirname, '../../../src/db/migrations');
 
 let client: PGlite | null = null;
 let db: Database | null = null;
@@ -31,11 +28,17 @@ export async function setupTestDb(): Promise<Database> {
   }
 
   client = new PGlite();
-  const migrationSql = readFileSync(MIGRATION_FILE, 'utf8');
-  for (const statement of migrationSql.split('--> statement-breakpoint')) {
-    const trimmed = statement.trim();
-    if (trimmed) {
-      await client.exec(trimmed);
+  const migrationFiles = readdirSync(MIGRATIONS_DIR)
+    .filter((file) => file.endsWith('.sql') && !file.includes('rls'))
+    .sort();
+
+  for (const file of migrationFiles) {
+    const migrationSql = readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
+    for (const statement of migrationSql.split('--> statement-breakpoint')) {
+      const trimmed = statement.trim();
+      if (trimmed) {
+        await client.exec(trimmed);
+      }
     }
   }
 

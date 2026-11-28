@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
+  formatAvailabilityLabel,
   formatMonthYear,
   getVisibleSections,
   groupSkillsByCategory,
@@ -22,7 +23,15 @@ interface BentoThemeProps {
 }
 
 export function BentoTheme({ portfolio }: BentoThemeProps) {
-  const { profile, projects, experiences, skills, socialLinks } = portfolio;
+  const {
+    profile,
+    projects,
+    experiences,
+    educations,
+    certifications,
+    skills,
+    socialLinks,
+  } = portfolio;
 
   const initials = profile.displayName.trim().slice(0, 2).toUpperCase();
   const groupedSkills = groupSkillsByCategory(skills);
@@ -73,6 +82,25 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                     <MapPin className="size-3.5" />
                     <span>{profile.location}</span>
                   </p>
+                ) : null}
+
+                {profile.availabilityStatus ? (
+                  <div className="pt-1">
+                    <Badge variant="outline" className="gap-2 font-mono text-xs">
+                      <span
+                        className="size-2 rounded-full"
+                        style={{ backgroundColor: 'var(--portfolio-accent)' }}
+                      />
+                      <span>
+                        {formatAvailabilityLabel(profile.availabilityStatus)}
+                      </span>
+                      {profile.availabilityNote ? (
+                        <span className="font-sans font-normal text-muted-foreground">
+                          · {profile.availabilityNote}
+                        </span>
+                      ) : null}
+                    </Badge>
+                  </div>
                 ) : null}
               </div>
             </div>
@@ -346,6 +374,152 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                             <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
                               {exp.description}
                             </p>
+                          ) : null}
+
+                          {exp.highlights.length > 0 ? (
+                            <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
+                              {exp.highlights.map((bullet, idx) => (
+                                <li key={`${exp.id}-highlight-${idx}`}>
+                                  {bullet}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (section.key === 'educations') {
+                return (
+                  <section key="educations" className="space-y-4">
+                    <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Education
+                    </h2>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {educations.map((edu) => (
+                        <article
+                          key={edu.id}
+                          className="flex flex-col justify-between gap-3 rounded-2xl border bg-card p-6 shadow-xs"
+                        >
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <Badge
+                                variant="secondary"
+                                className="font-mono text-[11px]"
+                              >
+                                {formatMonthYear(edu.startDate)} —{' '}
+                                {edu.isCurrent
+                                  ? 'Present'
+                                  : edu.endDate
+                                    ? formatMonthYear(edu.endDate)
+                                    : ''}
+                              </Badge>
+                              {edu.gpaOrHonors ? (
+                                <Badge
+                                  variant="outline"
+                                  className="font-mono text-[11px]"
+                                >
+                                  {edu.gpaOrHonors}
+                                </Badge>
+                              ) : null}
+                            </div>
+
+                            <h3 className="pt-1 font-semibold tracking-tight">
+                              {edu.degree}
+                              {edu.fieldOfStudy ? (
+                                <span className="font-normal text-muted-foreground">
+                                  {' '}
+                                  in {edu.fieldOfStudy}
+                                </span>
+                              ) : null}
+                            </h3>
+
+                            <p className="text-sm text-muted-foreground">
+                              {edu.institutionUrl ? (
+                                <a
+                                  href={edu.institutionUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-medium underline underline-offset-4"
+                                  style={{ color: 'var(--portfolio-accent)' }}
+                                >
+                                  {edu.institution}
+                                </a>
+                              ) : (
+                                <span className="font-medium text-foreground">
+                                  {edu.institution}
+                                </span>
+                              )}
+                              {edu.location ? ` · ${edu.location}` : ''}
+                            </p>
+                          </div>
+
+                          {edu.description ? (
+                            <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                              {edu.description}
+                            </p>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (section.key === 'certifications') {
+                return (
+                  <section key="certifications" className="space-y-4">
+                    <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Certifications
+                    </h2>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {certifications.map((cert) => (
+                        <article
+                          key={cert.id}
+                          className="flex flex-col justify-between gap-3 rounded-2xl border bg-card p-6 shadow-xs"
+                        >
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <Badge
+                                variant="secondary"
+                                className="font-mono text-[11px]"
+                              >
+                                Issued {formatMonthYear(cert.issueDate)}
+                                {cert.expirationDate
+                                  ? ` · Exp ${formatMonthYear(cert.expirationDate)}`
+                                  : ''}
+                              </Badge>
+                              {cert.credentialId ? (
+                                <span className="font-mono text-[11px] text-muted-foreground">
+                                  {cert.credentialId}
+                                </span>
+                              ) : null}
+                            </div>
+
+                            <h3 className="pt-1 font-semibold tracking-tight">
+                              {cert.name}
+                            </h3>
+                            <p className="text-sm font-medium text-muted-foreground">
+                              {cert.issuer}
+                            </p>
+                          </div>
+
+                          {cert.credentialUrl ? (
+                            <div>
+                              <a
+                                href={cert.credentialUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4"
+                                style={{ color: 'var(--portfolio-accent)' }}
+                              >
+                                Verify credential
+                                <ExternalLink className="size-3.5" />
+                              </a>
+                            </div>
                           ) : null}
                         </article>
                       ))}

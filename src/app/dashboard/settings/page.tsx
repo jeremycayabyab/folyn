@@ -62,7 +62,7 @@ export default async function DashboardSettingsPage() {
               <p className="text-xs text-muted-foreground">Active accent</p>
               <div className="flex items-center gap-2">
                 <span
-                  className="size-3.5 rounded-full border border-black/10"
+                  className="size-3.5 rounded-full border border-foreground/15"
                   style={{ backgroundColor: tenant.accentColor }}
                 />
                 <span className="font-mono text-sm">{tenant.accentColor}</span>

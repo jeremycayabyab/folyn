@@ -38,6 +38,8 @@ export default async function DashboardProfilePage() {
           location: tenant.location,
           resumeUrl: tenant.resumeUrl ?? '',
           contactEmail: tenant.contactEmail ?? '',
+          availabilityStatus: tenant.availabilityStatus ?? '',
+          availabilityNote: tenant.availabilityNote,
         }}
       />
     </div>

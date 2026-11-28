@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar';
 import { PublishStatusBanner } from '@/components/dashboard/PublishStatusBanner';
-import { Button } from '@/components/ui/button';
+import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
 import { signOutAction } from '@/server/actions/auth.actions';
 
@@ -28,13 +29,18 @@ export default async function DashboardLayout({
             <span>Folyn</span>
           </Link>
           <div className="flex items-center gap-3">
+            <ColorModeToggle />
             <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
               {user.email ?? user.id}
             </span>
             <form action={signOutAction}>
-              <Button type="submit" variant="outline" size="sm">
+              <SubmitButton
+                variant="outline"
+                size="sm"
+                pendingText="Signing out..."
+              >
                 Sign out
-              </Button>
+              </SubmitButton>
             </form>
           </div>
         </div>

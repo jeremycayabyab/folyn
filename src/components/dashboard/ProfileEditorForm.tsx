@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,7 +13,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { ProfileActionState } from '@/lib/validation/profile';
+import {
+  AVAILABILITY_STATUS_OPTIONS,
+  type ProfileActionState,
+} from '@/lib/validation/profile';
 import { updateProfileAction } from '@/server/actions/profile.actions';
 
 interface ProfileEditorFormProps {
@@ -24,12 +27,17 @@ interface ProfileEditorFormProps {
     location: string;
     resumeUrl: string;
     contactEmail: string;
+    availabilityStatus: string;
+    availabilityNote: string;
   };
 }
 
 const INITIAL_STATE: ProfileActionState = {};
 
 export function ProfileEditorForm({ initialValues }: ProfileEditorFormProps) {
+  const [availabilityStatus, setAvailabilityStatus] = useState(
+    initialValues.availabilityStatus,
+  );
   const [state, formAction, isPending] = useActionState(
     updateProfileAction,
     INITIAL_STATE,
@@ -162,6 +170,52 @@ export function ProfileEditorForm({ initialValues }: ProfileEditorFormProps) {
               {state.fieldErrors?.contactEmail ? (
                 <p className="text-xs text-destructive">
                   {state.fieldErrors.contactEmail}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="profile-availability-status">
+                Availability status
+              </Label>
+              <select
+                id="profile-availability-status"
+                name="availabilityStatus"
+                value={availabilityStatus}
+                onChange={(event) => setAvailabilityStatus(event.target.value)}
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                <option value="">Hidden (not shown)</option>
+                {AVAILABILITY_STATUS_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              {state.fieldErrors?.availabilityStatus ? (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.availabilityStatus}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="profile-availability-note">
+                Availability note (optional)
+              </Label>
+              <Input
+                id="profile-availability-note"
+                name="availabilityNote"
+                defaultValue={initialValues.availabilityNote}
+                placeholder="Remote · Full-stack roles"
+                maxLength={100}
+                disabled={!availabilityStatus}
+              />
+              {state.fieldErrors?.availabilityNote ? (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.availabilityNote}
                 </p>
               ) : null}
             </div>

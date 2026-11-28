@@ -1,5 +1,5 @@
 import type { TenantRow } from '@/db/schema';
-import { resolveThemeKey } from '@/lib/portfolio/themes';
+import { getThemeName, resolveThemeKey } from '@/lib/portfolio/themes';
 import { DEFAULT_ACCENT_COLOR } from '@/lib/portfolio/view-model';
 
 export const OG_IMAGE_SIZE = {
@@ -81,8 +81,7 @@ export function buildOgCardData(
   const accentColor = HEX_COLOR_REGEX.test(tenant.accentColor.trim())
     ? tenant.accentColor.trim().toLowerCase()
     : DEFAULT_ACCENT_COLOR;
-  const themeLabel =
-    resolveThemeKey(tenant.themeKey) === 'bento' ? 'Bento' : 'Minimal';
+  const themeLabel = getThemeName(resolveThemeKey(tenant.themeKey));
 
   return {
     username: tenant.username,

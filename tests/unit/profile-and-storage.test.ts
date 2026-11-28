@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildUserAssetPath,
+  detectImageMimeFromBytes,
+  extractOwnedAssetPath,
   MAX_ASSET_BYTES,
+  validateImageBytes,
   validateImageFile,
 } from '@/lib/supabase/storage';
 import { isSafeHttpUrl, isSafeLinkUrl, sanitizeUrl } from '@/lib/utils/url';
@@ -45,7 +48,57 @@ describe('Profile validation schema', () => {
       expect(parsed.data.headline).toBe('Builder');
       expect(parsed.data.resumeUrl).toBeNull();
       expect(parsed.data.contactEmail).toBeNull();
+      expect(parsed.data.availabilityStatus).toBeNull();
+      expect(parsed.data.availabilityNote).toBe('');
     }
+  });
+
+  it('validates availabilityStatus and clears availabilityNote when hidden', () => {
+    const withStatus = updateProfileSchema.safeParse({
+      displayName: 'Jane Doe',
+      headline: '',
+      bio: '',
+      location: '',
+      resumeUrl: '',
+      contactEmail: '',
+      availabilityStatus: 'open_to_work',
+      availabilityNote: '  Remote · Full-stack  ',
+    });
+
+    expect(withStatus.success).toBe(true);
+    if (withStatus.success) {
+      expect(withStatus.data.availabilityStatus).toBe('open_to_work');
+      expect(withStatus.data.availabilityNote).toBe('Remote · Full-stack');
+    }
+
+    const hiddenStatus = updateProfileSchema.safeParse({
+      displayName: 'Jane Doe',
+      headline: '',
+      bio: '',
+      location: '',
+      resumeUrl: '',
+      contactEmail: '',
+      availabilityStatus: '',
+      availabilityNote: 'Should be cleared',
+    });
+
+    expect(hiddenStatus.success).toBe(true);
+    if (hiddenStatus.success) {
+      expect(hiddenStatus.data.availabilityStatus).toBeNull();
+      expect(hiddenStatus.data.availabilityNote).toBe('');
+    }
+
+    expect(
+      updateProfileSchema.safeParse({
+        displayName: 'Jane Doe',
+        headline: '',
+        bio: '',
+        location: '',
+        resumeUrl: '',
+        contactEmail: '',
+        availabilityStatus: 'invalid_status',
+      }).success,
+    ).toBe(false);
   });
 
   it('rejects missing displayName, unsafe resumeUrl, and invalid email', () => {
@@ -112,5 +165,105 @@ describe('Storage image validation & path isolation', () => {
       buildUserAssetPath('../other-user', 'avatars', 'png'),
     ).toThrow();
     expect(() => buildUserAssetPath('a/b', 'projects', 'jpg')).toThrow();
+  });
+
+  it('validates image magic bytes and rejects spoofed or mismatched payloads', () => {
+    const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+    const pngBytes = new Uint8Array([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00,
+    ]);
+    const webpBytes = new Uint8Array([
+      0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+    ]);
+    const svgBytes = new TextEncoder().encode('<svg onload="alert(1)"></svg>');
+
+    expect(detectImageMimeFromBytes(jpegBytes)).toBe('image/jpeg');
+    expect(detectImageMimeFromBytes(pngBytes)).toBe('image/png');
+    expect(detectImageMimeFromBytes(webpBytes)).toBe('image/webp');
+    expect(detectImageMimeFromBytes(svgBytes)).toBeNull();
+
+    expect(validateImageBytes(jpegBytes, 'image/jpeg')).toEqual({
+      ok: true,
+      mimeType: 'image/jpeg',
+      extension: 'jpg',
+    });
+    expect(validateImageBytes(pngBytes, 'image/png')).toEqual({
+      ok: true,
+      mimeType: 'image/png',
+      extension: 'png',
+    });
+    expect(validateImageBytes(webpBytes, 'image/webp')).toEqual({
+      ok: true,
+      mimeType: 'image/webp',
+      extension: 'webp',
+    });
+
+    expect(validateImageBytes(svgBytes, 'image/png').ok).toBe(false);
+    expect(validateImageBytes(pngBytes, 'image/jpeg').ok).toBe(false);
+    expect(validateImageBytes(new Uint8Array(0), 'image/png').ok).toBe(false);
+
+    const oversizedPng = new Uint8Array(MAX_ASSET_BYTES + 1);
+    oversizedPng.set(pngBytes, 0);
+    expect(validateImageBytes(oversizedPng, 'image/png').ok).toBe(false);
+  });
+
+  it('extracts owned portfolio-assets storage keys and rejects unowned or external URLs', () => {
+    const supabaseUrl = 'https://projref.supabase.co';
+
+    expect(
+      extractOwnedAssetPath(
+        `${supabaseUrl}/storage/v1/object/public/portfolio-assets/user-123/avatars/abc.webp`,
+        'user-123',
+        supabaseUrl,
+      ),
+    ).toBe('user-123/avatars/abc.webp');
+
+    expect(
+      extractOwnedAssetPath(
+        `${supabaseUrl}/storage/v1/object/public/portfolio-assets/user-123/projects/demo.png`,
+        'user-123',
+        supabaseUrl,
+      ),
+    ).toBe('user-123/projects/demo.png');
+
+    expect(
+      extractOwnedAssetPath(
+        `${supabaseUrl}/storage/v1/object/public/portfolio-assets/other-user/avatars/abc.webp`,
+        'user-123',
+        supabaseUrl,
+      ),
+    ).toBeNull();
+
+    expect(
+      extractOwnedAssetPath(
+        'https://avatars.githubusercontent.com/u/12345?v=4',
+        'user-123',
+        supabaseUrl,
+      ),
+    ).toBeNull();
+
+    expect(
+      extractOwnedAssetPath(
+        `${supabaseUrl}/storage/v1/object/public/other-bucket/user-123/avatars/abc.webp`,
+        'user-123',
+        supabaseUrl,
+      ),
+    ).toBeNull();
+
+    expect(
+      extractOwnedAssetPath(
+        'https://attacker.example/storage/v1/object/public/portfolio-assets/user-123/avatars/abc.webp',
+        'user-123',
+        supabaseUrl,
+      ),
+    ).toBeNull();
+
+    expect(
+      extractOwnedAssetPath(
+        `${supabaseUrl}/storage/v1/object/public/portfolio-assets/user-123/avatars/%2e%2e/secret.png`,
+        'user-123',
+        supabaseUrl,
+      ),
+    ).toBeNull();
   });
 });

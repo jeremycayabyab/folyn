@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   date,
@@ -26,6 +27,10 @@ export const experiences = pgTable(
     endDate: date('end_date'),
     isCurrent: boolean('is_current').notNull().default(false),
     description: text('description').notNull().default(''),
+    highlights: text('highlights')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     sortOrder: integer('sort_order').notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()

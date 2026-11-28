@@ -2,6 +2,8 @@ import { getTableColumns } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
   analyticsEvents,
+  certifications,
+  educations,
   experiences,
   projects,
   skills,
@@ -9,7 +11,7 @@ import {
   tenants,
 } from '@/db/schema';
 
-describe('Drizzle 6-table multi-tenant schema', () => {
+describe('Drizzle 8-table multi-tenant schema', () => {
   it('defines expected core columns on tenants', () => {
     const cols = getTableColumns(tenants);
     expect(cols.id).toBeDefined();
@@ -18,13 +20,17 @@ describe('Drizzle 6-table multi-tenant schema', () => {
     expect(cols.themeKey).toBeDefined();
     expect(cols.accentColor).toBeDefined();
     expect(cols.sectionConfig).toBeDefined();
+    expect(cols.availabilityStatus).toBeDefined();
+    expect(cols.availabilityNote).toBeDefined();
     expect(cols.isPublished).toBeDefined();
   });
 
-  it('enforces tenantId foreign-key scoping on all 5 child tables', () => {
+  it('enforces tenantId foreign-key scoping on all 7 child tables', () => {
     const childTables = [
       projects,
       experiences,
+      educations,
+      certifications,
       skills,
       socialLinks,
       analyticsEvents,
@@ -34,6 +40,9 @@ describe('Drizzle 6-table multi-tenant schema', () => {
       const cols = getTableColumns(table);
       expect(cols.tenantId).toBeDefined();
     }
+
+    const expCols = getTableColumns(experiences);
+    expect(expCols.highlights).toBeDefined();
   });
 
   it('uses universal tags array on projects instead of techStack', () => {

@@ -12,6 +12,7 @@ export interface ExperienceMutationInput {
   endDate: string | null;
   isCurrent: boolean;
   description: string;
+  highlights?: string[];
 }
 
 export async function listExperiencesByTenant(
@@ -54,6 +55,7 @@ export async function createExperience(
       endDate: input.isCurrent ? null : input.endDate,
       isCurrent: input.isCurrent,
       description: input.description,
+      highlights: input.highlights ?? [],
       sortOrder: nextOrder,
     })
     .returning();
@@ -82,6 +84,7 @@ export async function updateExperience(
       endDate: input.isCurrent ? null : input.endDate,
       isCurrent: input.isCurrent,
       description: input.description,
+      highlights: input.highlights ?? [],
       updatedAt: new Date(),
     })
     .where(

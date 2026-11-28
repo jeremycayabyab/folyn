@@ -39,7 +39,13 @@ export const importGitHubProjectItemSchema = z.object({
     .trim()
     .min(1, 'Repository title is required.')
     .max(120, 'Title must be 120 characters or fewer.'),
-  summary: z.string().trim().max(280).default(''),
+  summary: z
+    .string()
+    .trim()
+    .max(280)
+    .nullable()
+    .optional()
+    .transform((val) => val ?? ''),
   repoUrl: z
     .string()
     .trim()
@@ -51,7 +57,10 @@ export const importGitHubProjectItemSchema = z.object({
       { message: 'Repository URL must be a valid https://github.com/ link.' },
     )
     .transform((val) => sanitizeUrl(val) ?? val),
-  liveUrl: optionalHttpUrlSchema,
+  liveUrl: z
+    .union([z.null(), optionalHttpUrlSchema])
+    .optional()
+    .transform((val) => val ?? null),
   tags: z.array(z.string().trim().min(1).max(30)).max(15).default([]),
 });
 

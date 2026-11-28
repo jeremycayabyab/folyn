@@ -13,6 +13,8 @@ import {
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
 import { getTenantAnalyticsSummary } from '@/server/repositories/analytics.repo';
+import { listCertificationsByTenant } from '@/server/repositories/certifications.repo';
+import { listEducationsByTenant } from '@/server/repositories/educations.repo';
 import { listExperiencesByTenant } from '@/server/repositories/experiences.repo';
 import { listProjectsByTenant } from '@/server/repositories/projects.repo';
 import { listSkillsByTenant } from '@/server/repositories/skills.repo';
@@ -25,12 +27,16 @@ export default async function DashboardPage() {
   const [
     projectList,
     experienceList,
+    educationList,
+    certificationList,
     skillList,
     socialLinkList,
     analyticsSummary,
   ] = await Promise.all([
     listProjectsByTenant(tenant.id),
     listExperiencesByTenant(tenant.id),
+    listEducationsByTenant(tenant.id),
+    listCertificationsByTenant(tenant.id),
     listSkillsByTenant(tenant.id),
     listSocialLinksByTenant(tenant.id),
     getTenantAnalyticsSummary(tenant.id),
@@ -104,6 +110,18 @@ export default async function DashboardPage() {
               <span className="text-muted-foreground">Experiences</span>
               <span className="font-mono font-medium">
                 {experienceList.length}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Education</span>
+              <span className="font-mono font-medium">
+                {educationList.length}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Certifications</span>
+              <span className="font-mono font-medium">
+                {certificationList.length}
               </span>
             </div>
             <div className="flex items-center justify-between">

@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/analytics/route';
 import {
+  ANALYTICS_RATE_LIMIT_MAX_EVENTS,
+  MAX_ANALYTICS_BODY_BYTES,
+  resetAnalyticsRateLimitForTests,
+} from '@/lib/analytics/guards';
+import {
   analyticsEventPayloadSchema,
   extractReferrerHost,
   sanitizeAnalyticsTargetUrl,
@@ -18,6 +23,7 @@ vi.mock('@/server/repositories/analytics.repo', () => ({
 
 afterEach(() => {
   vi.clearAllMocks();
+  resetAnalyticsRateLimitForTests();
 });
 
 describe('extractReferrerHost', () => {
@@ -122,28 +128,54 @@ describe('POST /api/analytics', () => {
     expect(recordAnalyticsEvent).not.toHaveBeenCalled();
   });
 
-  it('returns 202 and records sanitized host-only analytics for published tenants', async () => {
+  it('returns 202 and records referrerHost on page_view but drops it on click events', async () => {
     const tenantId = '11111111-1111-4111-8111-111111111111';
     const projectId = '22222222-2222-4222-8222-222222222222';
 
-    vi.mocked(findPublishedTenantByUsername).mockResolvedValueOnce({
+    vi.mocked(findPublishedTenantByUsername).mockResolvedValue({
       id: tenantId,
       username: 'slimshady',
     } as Awaited<ReturnType<typeof findPublishedTenantByUsername>>);
 
-    vi.mocked(recordAnalyticsEvent).mockResolvedValueOnce({
+    vi.mocked(recordAnalyticsEvent).mockResolvedValue({
       id: '33333333-3333-4333-8333-333333333333',
       tenantId,
-      eventType: 'project_click',
-      targetId: projectId,
-      targetUrl: 'https://example.com/demo',
+      eventType: 'page_view',
+      targetId: null,
+      targetUrl: null,
       referrerHost: 'github.com',
       createdAt: new Date(),
     });
 
-    const req = new Request('https://folyn.vercel.app/api/analytics', {
+    const viewReq = new Request('https://folyn.vercel.app/api/analytics', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://folyn.vercel.app',
+      },
+      body: JSON.stringify({
+        username: 'slimshady',
+        eventType: 'page_view',
+        referrer: 'https://GitHub.com/trending?since=daily',
+      }),
+    });
+
+    const viewRes = await POST(viewReq);
+    expect(viewRes.status).toBe(202);
+    expect(recordAnalyticsEvent).toHaveBeenNthCalledWith(1, {
+      tenantId,
+      eventType: 'page_view',
+      targetId: null,
+      targetUrl: null,
+      referrerHost: 'github.com',
+    });
+
+    const clickReq = new Request('https://folyn.vercel.app/api/analytics', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://folyn.vercel.app',
+      },
       body: JSON.stringify({
         username: 'slimshady',
         eventType: 'project_click',
@@ -153,14 +185,107 @@ describe('POST /api/analytics', () => {
       }),
     });
 
-    const res = await POST(req);
-    expect(res.status).toBe(202);
-    expect(recordAnalyticsEvent).toHaveBeenCalledWith({
+    const clickRes = await POST(clickReq);
+    expect(clickRes.status).toBe(202);
+    expect(recordAnalyticsEvent).toHaveBeenNthCalledWith(2, {
       tenantId,
       eventType: 'project_click',
       targetId: projectId,
       targetUrl: 'https://example.com/demo',
-      referrerHost: 'github.com',
+      referrerHost: null,
     });
+  });
+
+  it('rejects cross-origin and cross-site requests with 403', async () => {
+    const crossOriginReq = new Request('https://folyn.vercel.app/api/analytics', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://evil.example',
+      },
+      body: JSON.stringify({ username: 'slimshady', eventType: 'page_view' }),
+    });
+    const crossOriginRes = await POST(crossOriginReq);
+    expect(crossOriginRes.status).toBe(403);
+
+    const crossSiteReq = new Request('https://folyn.vercel.app/api/analytics', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Sec-Fetch-Site': 'cross-site',
+      },
+      body: JSON.stringify({ username: 'slimshady', eventType: 'page_view' }),
+    });
+    const crossSiteRes = await POST(crossSiteReq);
+    expect(crossSiteRes.status).toBe(403);
+    expect(recordAnalyticsEvent).not.toHaveBeenCalled();
+  });
+
+  it('rejects oversized payloads with 413', async () => {
+    const oversizedReq = new Request('https://folyn.vercel.app/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: 'slimshady',
+        eventType: 'page_view',
+        padding: 'x'.repeat(MAX_ANALYTICS_BODY_BYTES),
+      }),
+    });
+
+    const res = await POST(oversizedReq);
+    expect(res.status).toBe(413);
+    expect(recordAnalyticsEvent).not.toHaveBeenCalled();
+  });
+
+  it('ignores bot User-Agents with 202 and zero database calls', async () => {
+    const botReq = new Request('https://folyn.vercel.app/api/analytics', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+      },
+      body: JSON.stringify({ username: 'slimshady', eventType: 'page_view' }),
+    });
+
+    const res = await POST(botReq);
+    expect(res.status).toBe(202);
+    expect(findPublishedTenantByUsername).not.toHaveBeenCalled();
+    expect(recordAnalyticsEvent).not.toHaveBeenCalled();
+  });
+
+  it('rate-limits excessive per-tenant analytics bursts with 429', async () => {
+    const tenantId = '11111111-1111-4111-8111-111111111111';
+    vi.mocked(findPublishedTenantByUsername).mockResolvedValue({
+      id: tenantId,
+      username: 'slimshady',
+    } as Awaited<ReturnType<typeof findPublishedTenantByUsername>>);
+    vi.mocked(recordAnalyticsEvent).mockResolvedValue({
+      id: '33333333-3333-4333-8333-333333333333',
+      tenantId,
+      eventType: 'page_view',
+      targetId: null,
+      targetUrl: null,
+      referrerHost: null,
+      createdAt: new Date(),
+    });
+
+    const makeReq = () =>
+      new Request('https://folyn.vercel.app/api/analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'slimshady', eventType: 'page_view' }),
+      });
+
+    for (let i = 0; i < ANALYTICS_RATE_LIMIT_MAX_EVENTS; i += 1) {
+      const res = await POST(makeReq());
+      expect(res.status).toBe(202);
+    }
+
+    const blockedRes = await POST(makeReq());
+    expect(blockedRes.status).toBe(429);
+    expect(blockedRes.headers.get('retry-after')).toBe('60');
+    expect(recordAnalyticsEvent).toHaveBeenCalledTimes(
+      ANALYTICS_RATE_LIMIT_MAX_EVENTS,
+    );
   });
 });

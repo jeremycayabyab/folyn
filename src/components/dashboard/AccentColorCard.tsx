@@ -50,7 +50,8 @@ export function AccentColorCard({ initialAccentColor }: AccentColorCardProps) {
         </div>
         <CardDescription>
           Sets <code className="text-xs">--portfolio-accent</code> across links,
-          highlights, badges, and section accents in Minimal and Bento themes.
+          highlights, badges, and section accents in Minimal, Bento, and
+          Terminal themes.
         </CardDescription>
       </CardHeader>
 
@@ -94,7 +95,7 @@ export function AccentColorCard({ initialAccentColor }: AccentColorCardProps) {
                     )}
                   >
                     <span
-                      className="inline-flex size-3.5 items-center justify-center rounded-full border border-black/10"
+                      className="inline-flex size-3.5 items-center justify-center rounded-full border border-foreground/15"
                       style={{ backgroundColor: preset.value }}
                     >
                       {isSelected ? (
@@ -152,7 +153,7 @@ export function AccentColorCard({ initialAccentColor }: AccentColorCardProps) {
           </div>
 
           <div
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-4 py-3"
+            className="flex select-none flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-4 py-3"
             style={{ '--portfolio-accent': validHex } as CSSProperties}
           >
             <div className="flex items-center gap-2.5">
@@ -161,20 +162,20 @@ export function AccentColorCard({ initialAccentColor }: AccentColorCardProps) {
                 style={{ backgroundColor: 'var(--portfolio-accent)' }}
               />
               <span className="text-xs font-medium text-muted-foreground">
-                Live token preview
+                Color preview
               </span>
               <span
                 className="rounded-full px-2.5 py-0.5 text-xs font-medium text-white"
                 style={{ backgroundColor: 'var(--portfolio-accent)' }}
               >
-                Featured
+                Sample badge
               </span>
             </div>
             <span
               className="text-xs font-medium underline underline-offset-4"
               style={{ color: 'var(--portfolio-accent)' }}
             >
-              github.com/you/project →
+              Sample accent link
             </span>
           </div>
         </form>

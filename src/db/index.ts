@@ -11,24 +11,30 @@ const globalForDb = globalThis as unknown as {
   __folynDb?: Database;
 };
 
+export const PG_POOL_OPTIONS = {
+  prepare: false,
+  max: 10,
+  max_pipeline: 1,
+  idle_timeout: 20,
+  connect_timeout: 10,
+} as const;
+
 /**
  * Returns a lazy Drizzle ORM instance backed by Supabase's Transaction Pooler.
- * `prepare: false` is required when connecting through PgBouncer in transaction mode.
+ * `prepare: false` and `max_pipeline: 1` are required when connecting through
+ * Supavisor/PgBouncer in transaction mode so concurrent `Promise.all` queries
+ * never pipeline onto a single pooled socket and stall.
+ * Always caches the singleton on `globalThis` (dev & prod) to avoid pool exhaustion.
  */
 export function getDb(): Database {
   if (!globalForDb.__folynDb) {
     const client =
       globalForDb.__folynPgClient ??
-      postgres(getDatabaseUrl(), {
-        prepare: false,
-      });
+      postgres(getDatabaseUrl(), PG_POOL_OPTIONS);
 
     const db = drizzle(client, { schema });
-
-    if (process.env.NODE_ENV !== 'production') {
-      globalForDb.__folynPgClient = client;
-      globalForDb.__folynDb = db;
-    }
+    globalForDb.__folynPgClient = client;
+    globalForDb.__folynDb = db;
 
     return db;
   }

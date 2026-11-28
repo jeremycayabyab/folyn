@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
+import { ColorModeProvider } from '@/components/theme/ColorModeProvider';
 import { getSiteUrl } from '@/lib/env';
+import { COLOR_MODE_INIT_SCRIPT } from '@/lib/theme/color-mode';
 import './globals.css';
 
 const inter = Inter({
@@ -26,9 +28,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: COLOR_MODE_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        {children}
+        <ColorModeProvider>{children}</ColorModeProvider>
       </body>
     </html>
   );

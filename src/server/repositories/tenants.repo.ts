@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { getDb, type Database } from '@/db';
 import {
   tenants,
+  type AvailabilityStatus,
   type SectionConfig,
   type TenantRow,
   type ThemeKey,
@@ -118,6 +119,8 @@ export interface UpdateTenantProfileInput {
   location: string;
   resumeUrl: string | null;
   contactEmail: string | null;
+  availabilityStatus?: AvailabilityStatus | null;
+  availabilityNote?: string;
 }
 
 export async function updateTenantProfile(
@@ -126,6 +129,11 @@ export async function updateTenantProfile(
   input: UpdateTenantProfileInput,
   db: Database = getDb(),
 ): Promise<TenantRow | null> {
+  const availabilityStatus = input.availabilityStatus ?? null;
+  const availabilityNote = availabilityStatus
+    ? (input.availabilityNote ?? '')
+    : '';
+
   const [updated] = await db
     .update(tenants)
     .set({
@@ -135,6 +143,8 @@ export async function updateTenantProfile(
       location: input.location,
       resumeUrl: input.resumeUrl,
       contactEmail: input.contactEmail,
+      availabilityStatus,
+      availabilityNote,
       updatedAt: new Date(),
     })
     .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))

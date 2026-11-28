@@ -9,6 +9,12 @@ function hasPublicSupabaseEnv(): boolean {
   );
 }
 
+export function hasSupabaseAuthCookie(
+  request: Pick<NextRequest, 'cookies'>,
+): boolean {
+  return request.cookies.getAll().some((cookie) => cookie.name.startsWith('sb-'));
+}
+
 function redirectWithCookies(
   targetUrl: URL,
   sourceResponse: NextResponse,
@@ -37,6 +43,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       loginUrl.searchParams.set('next', `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
     }
+    return NextResponse.next();
+  }
+
+  const requiresAuthCheck = isProtectedPath(pathname) || isAuthPath(pathname);
+  if (!requiresAuthCheck && !hasSupabaseAuthCookie(request)) {
     return NextResponse.next();
   }
 

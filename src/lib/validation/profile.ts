@@ -1,6 +1,33 @@
 import { z } from 'zod';
-import type { ThemeKey } from '@/db/schema';
+import type { AvailabilityStatus, ThemeKey } from '@/db/schema';
+import { THEME_KEYS } from '@/lib/portfolio/themes';
 import { optionalHttpUrlSchema } from '@/lib/validation/common';
+
+export const AVAILABILITY_STATUSES = [
+  'open_to_work',
+  'freelance',
+  'collaborating',
+] as const satisfies readonly AvailabilityStatus[];
+
+export const AVAILABILITY_STATUS_OPTIONS = [
+  { value: 'open_to_work', label: 'Open to work' },
+  { value: 'freelance', label: 'Available for freelance' },
+  { value: 'collaborating', label: 'Open to collaborating' },
+] as const satisfies ReadonlyArray<{ value: AvailabilityStatus; label: string }>;
+
+const optionalAvailabilityStatusSchema = z
+  .string()
+  .trim()
+  .default('')
+  .transform((val) => (val === '' ? null : val))
+  .refine(
+    (val): val is AvailabilityStatus | null =>
+      val === null ||
+      (AVAILABILITY_STATUSES as readonly string[]).includes(val),
+    {
+      message: 'Select a valid availability status.',
+    },
+  );
 
 const optionalEmailSchema = z
   .string()
@@ -14,30 +41,41 @@ const optionalEmailSchema = z
     },
   );
 
-export const updateProfileSchema = z.object({
-  displayName: z
-    .string()
-    .trim()
-    .min(1, 'Display name is required.')
-    .max(100, 'Display name must be 100 characters or fewer.'),
-  headline: z
-    .string()
-    .trim()
-    .max(160, 'Headline must be 160 characters or fewer.')
-    .default(''),
-  bio: z
-    .string()
-    .trim()
-    .max(2000, 'Bio must be 2000 characters or fewer.')
-    .default(''),
-  location: z
-    .string()
-    .trim()
-    .max(100, 'Location must be 100 characters or fewer.')
-    .default(''),
-  resumeUrl: optionalHttpUrlSchema,
-  contactEmail: optionalEmailSchema,
-});
+export const updateProfileSchema = z
+  .object({
+    displayName: z
+      .string()
+      .trim()
+      .min(1, 'Display name is required.')
+      .max(100, 'Display name must be 100 characters or fewer.'),
+    headline: z
+      .string()
+      .trim()
+      .max(160, 'Headline must be 160 characters or fewer.')
+      .default(''),
+    bio: z
+      .string()
+      .trim()
+      .max(2000, 'Bio must be 2000 characters or fewer.')
+      .default(''),
+    location: z
+      .string()
+      .trim()
+      .max(100, 'Location must be 100 characters or fewer.')
+      .default(''),
+    resumeUrl: optionalHttpUrlSchema,
+    contactEmail: optionalEmailSchema,
+    availabilityStatus: optionalAvailabilityStatusSchema,
+    availabilityNote: z
+      .string()
+      .trim()
+      .max(100, 'Availability note must be 100 characters or fewer.')
+      .default(''),
+  })
+  .transform((data) => ({
+    ...data,
+    availabilityNote: data.availabilityStatus ? data.availabilityNote : '',
+  }));
 
 export const togglePublishSchema = z.object({
   publish: z.boolean(),
@@ -51,7 +89,9 @@ export type ProfileFieldName =
   | 'bio'
   | 'location'
   | 'resumeUrl'
-  | 'contactEmail';
+  | 'contactEmail'
+  | 'availabilityStatus'
+  | 'availabilityNote';
 
 export interface ProfileActionState {
   error?: string;
@@ -65,7 +105,7 @@ export interface PublishActionState {
 }
 
 export const updateThemeSchema = z.object({
-  themeKey: z.enum(['minimal', 'bento']),
+  themeKey: z.enum(THEME_KEYS),
 });
 
 export interface ThemeActionState {

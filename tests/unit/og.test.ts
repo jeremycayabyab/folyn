@@ -102,6 +102,17 @@ describe('OG text helpers & buildOgCardData', () => {
       initials: 'JC',
       themeLabel: 'Minimal',
     });
+
+    const terminalCard = buildOgCardData({
+      username: 'jeremy',
+      displayName: 'Jeremy Cayabyab',
+      headline: 'Systems & CLI Builder',
+      location: '',
+      accentColor: '#10b981',
+      themeKey: 'terminal',
+    });
+
+    expect(terminalCard.themeLabel).toBe('Terminal');
   });
 });
 

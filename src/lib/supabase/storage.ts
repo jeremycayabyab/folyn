@@ -1,24 +1,46 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
+  detectImageMimeFromBytes,
   MAX_ASSET_BYTES,
+  validateImageBytes,
   validateImageFile,
   type AllowedImageExtension,
   type AllowedImageMimeType,
+  type ImageBytesValidationResult,
   type ImageValidationResult,
 } from '@/lib/utils/image-file';
 
 export const PORTFOLIO_ASSETS_BUCKET = 'portfolio-assets';
 export {
   ALLOWED_IMAGE_MIME_TYPES,
+  detectImageMimeFromBytes,
   MAX_ASSET_BYTES,
+  validateImageBytes,
   validateImageFile,
   type AllowedImageExtension,
   type AllowedImageMimeType,
+  type ImageBytesValidationResult,
   type ImageValidationResult,
 };
 
 export type AssetFolder = 'avatars' | 'projects';
+
+const PUBLIC_BUCKET_PATH_PREFIX = `/storage/v1/object/public/${PORTFOLIO_ASSETS_BUCKET}/`;
+
+function normalizeCleanUserId(userId: string): string | null {
+  const cleanUserId = userId.trim();
+  if (
+    !cleanUserId ||
+    cleanUserId.includes('/') ||
+    cleanUserId.includes('\\') ||
+    cleanUserId.includes('..')
+  ) {
+    return null;
+  }
+
+  return cleanUserId;
+}
 
 /**
  * Builds a user-scoped Storage object path matching the `{auth.uid()}/...`
@@ -30,18 +52,84 @@ export function buildUserAssetPath(
   extension: AllowedImageExtension,
   uniqueId?: string,
 ): string {
-  const cleanUserId = userId.trim();
-  if (
-    !cleanUserId ||
-    cleanUserId.includes('/') ||
-    cleanUserId.includes('\\') ||
-    cleanUserId.includes('..')
-  ) {
+  const cleanUserId = normalizeCleanUserId(userId);
+  if (!cleanUserId) {
     throw new Error('Invalid user identifier for storage path.');
   }
 
   const fileId = uniqueId ?? crypto.randomUUID();
   return `${cleanUserId}/${folder}/${fileId}.${extension}`;
+}
+
+/**
+ * Extracts a `{userId}/{avatars|projects}/{file}` Storage key only when `publicUrl`
+ * points to our Supabase `portfolio-assets` bucket under `userId`'s own prefix.
+ */
+export function extractOwnedAssetPath(
+  publicUrl: string,
+  userId: string,
+  supabaseUrl?: string,
+): string | null {
+  const cleanUserId = normalizeCleanUserId(userId);
+  if (!cleanUserId) {
+    return null;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(publicUrl.trim());
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return null;
+  }
+
+  const configuredSupabaseUrl =
+    supabaseUrl ?? process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (configuredSupabaseUrl) {
+    try {
+      const expectedOrigin = new URL(configuredSupabaseUrl).origin;
+      if (parsed.origin !== expectedOrigin) {
+        return null;
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  if (!parsed.pathname.startsWith(PUBLIC_BUCKET_PATH_PREFIX)) {
+    return null;
+  }
+
+  let relativePath: string;
+  try {
+    relativePath = decodeURIComponent(
+      parsed.pathname.slice(PUBLIC_BUCKET_PATH_PREFIX.length),
+    );
+  } catch {
+    return null;
+  }
+
+  const segments = relativePath.split('/');
+  if (segments.length !== 3) {
+    return null;
+  }
+
+  const [ownerSegment, folderSegment, fileSegment] = segments;
+  if (
+    ownerSegment !== cleanUserId ||
+    (folderSegment !== 'avatars' && folderSegment !== 'projects') ||
+    !fileSegment ||
+    fileSegment === '.' ||
+    fileSegment.includes('..') ||
+    fileSegment.includes('\\')
+  ) {
+    return null;
+  }
+
+  return `${ownerSegment}/${folderSegment}/${fileSegment}`;
 }
 
 export type UploadAssetResult =
@@ -62,18 +150,23 @@ export async function uploadOwnedAsset(params: {
     return validation;
   }
 
+  const bytes = new Uint8Array(await params.file.arrayBuffer());
+  const contentCheck = validateImageBytes(bytes, params.file.type);
+  if (!contentCheck.ok) {
+    return contentCheck;
+  }
+
   const path = buildUserAssetPath(
     params.userId,
     params.folder,
-    validation.extension,
+    contentCheck.extension,
   );
-  const bytes = new Uint8Array(await params.file.arrayBuffer());
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.storage
     .from(PORTFOLIO_ASSETS_BUCKET)
     .upload(path, bytes, {
-      contentType: params.file.type,
+      contentType: contentCheck.mimeType,
       cacheControl: '3600',
       upsert: false,
     });
@@ -99,4 +192,32 @@ export async function uploadOwnedAsset(params: {
     publicUrl: data.publicUrl,
     path,
   };
+}
+
+/**
+ * Best-effort cleanup of a previously uploaded asset in `portfolio-assets` owned by `userId`.
+ * Ignores external URLs and non-owned paths; never throws on missing objects.
+ */
+export async function deleteOwnedAssetByPublicUrl(
+  userId: string,
+  publicUrl: string | null | undefined,
+): Promise<boolean> {
+  if (!publicUrl) {
+    return false;
+  }
+
+  const path = extractOwnedAssetPath(publicUrl, userId);
+  if (!path) {
+    return false;
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.storage
+      .from(PORTFOLIO_ASSETS_BUCKET)
+      .remove([path]);
+    return !error;
+  } catch {
+    return false;
+  }
 }

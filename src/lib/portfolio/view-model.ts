@@ -1,5 +1,8 @@
 import {
   DEFAULT_SECTION_CONFIG,
+  type AvailabilityStatus,
+  type CertificationRow,
+  type EducationRow,
   type ExperienceRow,
   type PortfolioSectionKey,
   type ProjectRow,
@@ -16,6 +19,24 @@ import { sanitizeUrl } from '@/lib/utils/url';
 
 export const DEFAULT_ACCENT_COLOR = '#2563eb';
 const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
+const VALID_AVAILABILITY_STATUSES = new Set<AvailabilityStatus>([
+  'open_to_work',
+  'freelance',
+  'collaborating',
+]);
+
+export function sanitizeAvailabilityStatus(
+  raw: string | null | undefined,
+): AvailabilityStatus | null {
+  const trimmed = raw?.trim();
+  if (
+    trimmed &&
+    VALID_AVAILABILITY_STATUSES.has(trimmed as AvailabilityStatus)
+  ) {
+    return trimmed as AvailabilityStatus;
+  }
+  return null;
+}
 
 export interface PortfolioViewModel {
   username: string;
@@ -31,6 +52,8 @@ export interface PortfolioViewModel {
     avatarUrl: string | null;
     resumeUrl: string | null;
     contactEmail: string | null;
+    availabilityStatus: AvailabilityStatus | null;
+    availabilityNote: string;
   };
   projects: Array<{
     id: string;
@@ -54,6 +77,29 @@ export interface PortfolioViewModel {
     endDate: string | null;
     isCurrent: boolean;
     description: string;
+    highlights: string[];
+  }>;
+  educations: Array<{
+    id: string;
+    institution: string;
+    degree: string;
+    fieldOfStudy: string;
+    location: string;
+    institutionUrl: string | null;
+    startDate: string;
+    endDate: string | null;
+    isCurrent: boolean;
+    gpaOrHonors: string;
+    description: string;
+  }>;
+  certifications: Array<{
+    id: string;
+    name: string;
+    issuer: string;
+    issueDate: string;
+    expirationDate: string | null;
+    credentialId: string;
+    credentialUrl: string | null;
   }>;
   skills: Array<{
     id: string;
@@ -118,6 +164,8 @@ export interface BuildPortfolioViewModelInput {
   tenant: TenantRow;
   projects: ProjectRow[];
   experiences: ExperienceRow[];
+  educations?: EducationRow[];
+  certifications?: CertificationRow[];
   skills: SkillRow[];
   socialLinks: SocialLinkRow[];
 }
@@ -129,7 +177,22 @@ export interface BuildPortfolioViewModelInput {
 export function buildPortfolioViewModel(
   input: BuildPortfolioViewModelInput,
 ): PortfolioViewModel {
-  const { tenant, projects, experiences, skills, socialLinks } = input;
+  const {
+    tenant,
+    projects,
+    experiences,
+    educations = [],
+    certifications = [],
+    skills,
+    socialLinks,
+  } = input;
+
+  const availabilityStatus = sanitizeAvailabilityStatus(
+    tenant.availabilityStatus,
+  );
+  const availabilityNote = availabilityStatus
+    ? (tenant.availabilityNote ?? '').trim()
+    : '';
 
   return {
     username: tenant.username,
@@ -145,6 +208,8 @@ export function buildPortfolioViewModel(
       avatarUrl: tenant.avatarUrl ? sanitizeUrl(tenant.avatarUrl) : null,
       resumeUrl: tenant.resumeUrl ? sanitizeUrl(tenant.resumeUrl) : null,
       contactEmail: tenant.contactEmail?.trim() || null,
+      availabilityStatus,
+      availabilityNote,
     },
     projects: projects.map((project) => ({
       id: project.id,
@@ -168,6 +233,35 @@ export function buildPortfolioViewModel(
       endDate: exp.isCurrent ? null : exp.endDate,
       isCurrent: exp.isCurrent,
       description: exp.description,
+      highlights: (exp.highlights ?? [])
+        .map((item) => item.trim())
+        .filter(Boolean),
+    })),
+    educations: educations.map((edu) => ({
+      id: edu.id,
+      institution: edu.institution,
+      degree: edu.degree,
+      fieldOfStudy: edu.fieldOfStudy,
+      location: edu.location,
+      institutionUrl: edu.institutionUrl
+        ? sanitizeUrl(edu.institutionUrl)
+        : null,
+      startDate: edu.startDate,
+      endDate: edu.isCurrent ? null : edu.endDate,
+      isCurrent: edu.isCurrent,
+      gpaOrHonors: edu.gpaOrHonors,
+      description: edu.description,
+    })),
+    certifications: certifications.map((cert) => ({
+      id: cert.id,
+      name: cert.name,
+      issuer: cert.issuer,
+      issueDate: cert.issueDate,
+      expirationDate: cert.expirationDate,
+      credentialId: cert.credentialId,
+      credentialUrl: cert.credentialUrl
+        ? sanitizeUrl(cert.credentialUrl)
+        : null,
     })),
     skills: skills.map((skill) => ({
       id: skill.id,

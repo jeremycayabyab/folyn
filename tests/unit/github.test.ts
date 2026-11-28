@@ -42,6 +42,15 @@ describe('GitHub username & import validation', () => {
       liveUrl: null,
       tags: ['TypeScript', 'nextjs', 'drizzle'],
     });
+
+    // Ensure serialized mapped repos with `liveUrl: null` pass import schema validation.
+    const roundTripped = importGitHubReposSchema.safeParse(
+      JSON.parse(JSON.stringify([mapped])),
+    );
+    expect(roundTripped.success).toBe(true);
+    if (roundTripped.success) {
+      expect(roundTripped.data[0]?.liveUrl).toBeNull();
+    }
   });
 
   it('rejects empty import batches and non-GitHub repository URLs', () => {

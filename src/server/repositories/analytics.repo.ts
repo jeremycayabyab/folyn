@@ -92,6 +92,7 @@ export async function getTenantAnalyticsSummary(
       .where(
         and(
           eq(analyticsEvents.tenantId, tenantId),
+          eq(analyticsEvents.eventType, 'page_view'),
           isNotNull(analyticsEvents.referrerHost),
         ),
       )

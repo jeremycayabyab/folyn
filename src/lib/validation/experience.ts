@@ -1,45 +1,14 @@
 import { z } from 'zod';
-import { optionalHttpUrlSchema } from '@/lib/validation/common';
+import {
+  isValidIsoDate,
+  optionalHttpUrlSchema,
+  optionalIsoDateSchema,
+} from '@/lib/validation/common';
 
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+export { isValidIsoDate, optionalIsoDateSchema };
 
-export function isValidIsoDate(raw: string): boolean {
-  if (!ISO_DATE_REGEX.test(raw)) {
-    return false;
-  }
-
-  const parts = raw.split('-');
-  const year = Number(parts[0]);
-  const month = Number(parts[1]);
-  const day = Number(parts[2]);
-
-  if (
-    !Number.isInteger(year) ||
-    !Number.isInteger(month) ||
-    !Number.isInteger(day) ||
-    month < 1 ||
-    month > 12 ||
-    day < 1 ||
-    day > 31
-  ) {
-    return false;
-  }
-
-  const utc = new Date(Date.UTC(year, month - 1, day));
-  return (
-    utc.getUTCFullYear() === year &&
-    utc.getUTCMonth() === month - 1 &&
-    utc.getUTCDate() === day
-  );
-}
-
-const optionalIsoDateSchema = z
-  .string()
-  .trim()
-  .transform((val) => (val === '' ? null : val))
-  .refine((val) => val === null || isValidIsoDate(val), {
-    message: 'Enter a valid date (YYYY-MM-DD).',
-  });
+export const MAX_EXPERIENCE_HIGHLIGHTS = 10;
+export const MAX_EXPERIENCE_HIGHLIGHT_LENGTH = 240;
 
 export const experienceFormSchema = z
   .object({
@@ -71,6 +40,22 @@ export const experienceFormSchema = z
       .trim()
       .max(3000, 'Description must be 3000 characters or fewer.')
       .default(''),
+    highlights: z
+      .array(
+        z
+          .string()
+          .trim()
+          .max(
+            MAX_EXPERIENCE_HIGHLIGHT_LENGTH,
+            `Each highlight must be ${MAX_EXPERIENCE_HIGHLIGHT_LENGTH} characters or fewer.`,
+          ),
+      )
+      .default([])
+      .transform((items) => items.filter((item) => item.length > 0))
+      .refine(
+        (items) => items.length <= MAX_EXPERIENCE_HIGHLIGHTS,
+        `You can add up to ${MAX_EXPERIENCE_HIGHLIGHTS} highlights per role.`,
+      ),
   })
   .superRefine((data, ctx) => {
     if (!data.isCurrent && data.endDate && data.endDate < data.startDate) {
@@ -102,7 +87,8 @@ export type ExperienceFieldName =
   | 'companyUrl'
   | 'startDate'
   | 'endDate'
-  | 'description';
+  | 'description'
+  | 'highlights';
 
 export interface ExperienceActionState {
   error?: string;

@@ -21,6 +21,29 @@ test.describe('Core smoke tests (no external credentials required)', () => {
     ).toBeVisible();
   });
 
+  test('dark mode toggle updates document theme and persists across reloads', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const html = page.locator('html');
+    const darkButton = page.getByRole('button', { name: 'Dark mode' });
+    const lightButton = page.getByRole('button', { name: 'Light mode' });
+
+    await expect(darkButton).toBeVisible();
+    await darkButton.click();
+    await expect(html).toHaveClass(/\bdark\b/);
+    await expect(darkButton).toHaveAttribute('aria-pressed', 'true');
+
+    await page.reload();
+    await expect(html).toHaveClass(/\bdark\b/);
+    await expect(darkButton).toHaveAttribute('aria-pressed', 'true');
+
+    await lightButton.click();
+    await expect(html).not.toHaveClass(/\bdark\b/);
+    await expect(lightButton).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('auth pages render email/password fields and switch cleanly', async ({
     page,
   }) => {

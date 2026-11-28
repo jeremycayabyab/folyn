@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   experienceFormSchema,
   isValidIsoDate,
+  MAX_EXPERIENCE_HIGHLIGHT_LENGTH,
+  MAX_EXPERIENCE_HIGHLIGHTS,
   reorderExperienceSchema,
 } from '@/lib/validation/experience';
 
@@ -56,6 +58,59 @@ describe('Experience validation', () => {
         endDate: '',
         isCurrent: true,
         description: '',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('trims, strips empty rows, and enforces highlight limits', () => {
+    const parsed = experienceFormSchema.safeParse({
+      company: 'Acme',
+      role: 'Engineer',
+      location: '',
+      companyUrl: '',
+      startDate: '2024-01-01',
+      endDate: '',
+      isCurrent: true,
+      description: '',
+      highlights: ['  Led TypeScript migration  ', '   ', 'Cut latency by 40%'],
+    });
+
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.highlights).toEqual([
+        'Led TypeScript migration',
+        'Cut latency by 40%',
+      ]);
+    }
+
+    expect(
+      experienceFormSchema.safeParse({
+        company: 'Acme',
+        role: 'Engineer',
+        location: '',
+        companyUrl: '',
+        startDate: '2024-01-01',
+        endDate: '',
+        isCurrent: true,
+        description: '',
+        highlights: Array.from(
+          { length: MAX_EXPERIENCE_HIGHLIGHTS + 1 },
+          (_, i) => `Bullet ${i + 1}`,
+        ),
+      }).success,
+    ).toBe(false);
+
+    expect(
+      experienceFormSchema.safeParse({
+        company: 'Acme',
+        role: 'Engineer',
+        location: '',
+        companyUrl: '',
+        startDate: '2024-01-01',
+        endDate: '',
+        isCurrent: true,
+        description: '',
+        highlights: ['x'.repeat(MAX_EXPERIENCE_HIGHLIGHT_LENGTH + 1)],
       }).success,
     ).toBe(false);
   });

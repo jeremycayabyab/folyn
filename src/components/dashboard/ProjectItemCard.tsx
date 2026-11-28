@@ -13,6 +13,7 @@ import type { ProjectRow } from '@/db/schema';
 import { ProjectForm } from '@/components/dashboard/ProjectForm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/ui/submit-button';
 import {
   Card,
   CardContent,
@@ -140,8 +141,8 @@ export function ProjectItemCard({
           <form action={reorderProjectAction}>
             <input type="hidden" name="projectId" value={project.id} />
             <input type="hidden" name="direction" value="up" />
-            <Button
-              type="submit"
+            <SubmitButton
+              pendingIconOnly
               variant="outline"
               size="icon"
               disabled={isFirst}
@@ -149,14 +150,14 @@ export function ProjectItemCard({
               title="Move up"
             >
               <ArrowUp className="size-3.5" />
-            </Button>
+            </SubmitButton>
           </form>
 
           <form action={reorderProjectAction}>
             <input type="hidden" name="projectId" value={project.id} />
             <input type="hidden" name="direction" value="down" />
-            <Button
-              type="submit"
+            <SubmitButton
+              pendingIconOnly
               variant="outline"
               size="icon"
               disabled={isLast}
@@ -164,7 +165,7 @@ export function ProjectItemCard({
               title="Move down"
             >
               <ArrowDown className="size-3.5" />
-            </Button>
+            </SubmitButton>
           </form>
 
           <form action={toggleProjectFeaturedAction}>
@@ -174,8 +175,8 @@ export function ProjectItemCard({
               name="isFeatured"
               value={String(!project.isFeatured)}
             />
-            <Button
-              type="submit"
+            <SubmitButton
+              pendingIconOnly
               variant={project.isFeatured ? 'secondary' : 'outline'}
               size="icon"
               aria-label={
@@ -188,7 +189,7 @@ export function ProjectItemCard({
               <Star
                 className={`size-3.5 ${project.isFeatured ? 'fill-current' : ''}`}
               />
-            </Button>
+            </SubmitButton>
           </form>
 
           <Button
@@ -208,9 +209,13 @@ export function ProjectItemCard({
             <div className="flex items-center gap-1">
               <form action={deleteProjectAction}>
                 <input type="hidden" name="projectId" value={project.id} />
-                <Button type="submit" variant="destructive" size="sm">
+                <SubmitButton
+                  variant="destructive"
+                  size="sm"
+                  pendingText="Deleting..."
+                >
                   Confirm
-                </Button>
+                </SubmitButton>
               </form>
               <Button
                 type="button"

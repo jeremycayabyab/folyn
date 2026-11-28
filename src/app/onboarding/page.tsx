@@ -2,8 +2,9 @@ import type { User } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ClaimSlugForm } from '@/components/onboarding/ClaimSlugForm';
+import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { requireSessionUser } from '@/lib/tenancy/auth';
 import { usernameSlugSchema } from '@/lib/validation/slug';
 import { signOutAction } from '@/server/actions/auth.actions';
@@ -53,13 +54,18 @@ export default async function OnboardingPage() {
           <Badge variant="secondary">Onboarding</Badge>
         </div>
         <div className="flex items-center gap-3">
+          <ColorModeToggle />
           <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
             {user.email ?? user.id}
           </span>
           <form action={signOutAction}>
-            <Button type="submit" variant="outline" size="sm">
+            <SubmitButton
+              variant="outline"
+              size="sm"
+              pendingText="Signing out..."
+            >
               Sign out
-            </Button>
+            </SubmitButton>
           </form>
         </div>
       </div>

@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Award,
   Briefcase,
   Eye,
   FolderGit2,
+  GraduationCap,
   LayoutDashboard,
   Link2,
   SlidersHorizontal,
@@ -19,6 +21,8 @@ const ACTIVE_NAV_ITEMS = [
   { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
   { href: '/dashboard/projects', label: 'Projects', icon: FolderGit2 },
   { href: '/dashboard/experiences', label: 'Experiences', icon: Briefcase },
+  { href: '/dashboard/education', label: 'Education', icon: GraduationCap },
+  { href: '/dashboard/certifications', label: 'Certifications', icon: Award },
   { href: '/dashboard/skills', label: 'Skills', icon: Sparkles },
   { href: '/dashboard/links', label: 'Social Links', icon: Link2 },
   { href: '/dashboard/settings', label: 'Settings', icon: SlidersHorizontal },

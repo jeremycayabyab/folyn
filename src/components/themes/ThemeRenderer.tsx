@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { BentoTheme } from '@/components/themes/bento/BentoTheme';
 import { MinimalTheme } from '@/components/themes/minimal/MinimalTheme';
+import { TerminalTheme } from '@/components/themes/terminal/TerminalTheme';
 import type { PortfolioViewModel } from '@/lib/portfolio/view-model';
 
 interface ThemeRendererProps {
@@ -20,6 +21,8 @@ export function ThemeRenderer({ portfolio }: ThemeRendererProps) {
     <div style={style} data-theme={portfolio.themeKey}>
       {portfolio.themeKey === 'bento' ? (
         <BentoTheme portfolio={portfolio} />
+      ) : portfolio.themeKey === 'terminal' ? (
+        <TerminalTheme portfolio={portfolio} />
       ) : (
         <MinimalTheme portfolio={portfolio} />
       )}

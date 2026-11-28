@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { Loader2, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/ui/submit-button';
 import {
   Card,
   CardContent,
@@ -148,10 +149,14 @@ export function AvatarUploadCard({
 
             {avatarUrl ? (
               <form action={removeAvatarAction}>
-                <Button type="submit" variant="ghost" size="sm">
+                <SubmitButton
+                  variant="ghost"
+                  size="sm"
+                  pendingText="Removing..."
+                >
                   <Trash2 className="size-3.5" />
                   Remove avatar
-                </Button>
+                </SubmitButton>
               </form>
             ) : null}
           </div>

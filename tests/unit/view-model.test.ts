@@ -1,6 +1,12 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SECTION_CONFIG, type TenantRow } from '@/db/schema';
-import { resolveThemeKey, THEME_DEFINITIONS } from '@/lib/portfolio/themes';
+import {
+  getThemeName,
+  resolveThemeKey,
+  THEME_DEFINITIONS,
+} from '@/lib/portfolio/themes';
 import {
   buildPortfolioViewModel,
   DEFAULT_ACCENT_COLOR,
@@ -8,6 +14,19 @@ import {
   sanitizeAccentColor,
 } from '@/lib/portfolio/view-model';
 import { updateThemeSchema } from '@/lib/validation/profile';
+
+function collectThemeFiles(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectThemeFiles(fullPath));
+    } else if (entry.isFile() && /\.(ts|tsx)$/.test(entry.name)) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
 
 const BASE_TENANT: TenantRow = {
   id: 'tenant-1',
@@ -20,6 +39,8 @@ const BASE_TENANT: TenantRow = {
   avatarUrl: 'javascript:alert(1)',
   resumeUrl: 'https://example.com/resume.pdf',
   contactEmail: 'alice@example.com',
+  availabilityStatus: 'open_to_work',
+  availabilityNote: '  Remote · Full-stack  ',
   themeKey: 'minimal',
   accentColor: '#2563EB',
   sectionConfig: DEFAULT_SECTION_CONFIG,
@@ -52,7 +73,58 @@ describe('PortfolioViewModel mapper & helpers', () => {
           updatedAt: new Date(),
         },
       ],
-      experiences: [],
+      experiences: [
+        {
+          id: 'exp-1',
+          tenantId: 'tenant-1',
+          company: 'Acme',
+          role: 'Engineer',
+          location: 'Remote',
+          companyUrl: 'https://acme.example.com',
+          startDate: '2024-01-01',
+          endDate: null,
+          isCurrent: true,
+          description: '',
+          highlights: ['  Shipped v2  ', '', 'Reduced latency 40%'],
+          sortOrder: 0,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ],
+      educations: [
+        {
+          id: 'edu-1',
+          tenantId: 'tenant-1',
+          institution: 'State University',
+          degree: 'B.S. CS',
+          fieldOfStudy: 'Software',
+          location: 'Remote',
+          institutionUrl: 'javascript:alert(1)',
+          startDate: '2020-09-01',
+          endDate: '2024-06-01',
+          isCurrent: false,
+          gpaOrHonors: '3.9 GPA',
+          description: '',
+          sortOrder: 0,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ],
+      certifications: [
+        {
+          id: 'cert-1',
+          tenantId: 'tenant-1',
+          name: 'AWS SAA',
+          issuer: 'AWS',
+          issueDate: '2025-01-01',
+          expirationDate: null,
+          credentialId: 'AWS-1',
+          credentialUrl: 'https://credly.com/badges/1',
+          sortOrder: 0,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ],
       skills: [],
       socialLinks: [
         {
@@ -81,10 +153,20 @@ describe('PortfolioViewModel mapper & helpers', () => {
     expect(vm.profile.displayName).toBe('alice-dev');
     expect(vm.profile.avatarUrl).toBeNull();
     expect(vm.profile.resumeUrl).toBe('https://example.com/resume.pdf');
+    expect(vm.profile.availabilityStatus).toBe('open_to_work');
+    expect(vm.profile.availabilityNote).toBe('Remote · Full-stack');
     expect(vm.accentColor).toBe('#2563eb');
     expect(vm.projects[0]?.repoUrl).toBe('https://github.com/alice/folyn');
     expect(vm.projects[0]?.liveUrl).toBeNull();
     expect(vm.projects[0]?.imageUrl).toBeNull();
+    expect(vm.experiences[0]?.highlights).toEqual([
+      'Shipped v2',
+      'Reduced latency 40%',
+    ]);
+    expect(vm.educations[0]?.institutionUrl).toBeNull();
+    expect(vm.certifications[0]?.credentialUrl).toBe(
+      'https://credly.com/badges/1',
+    );
     expect(vm.socialLinks).toEqual([
       {
         id: 'link-1',
@@ -108,6 +190,8 @@ describe('PortfolioViewModel mapper & helpers', () => {
       { key: 'skills', visible: false },
       { key: 'projects', visible: true },
       { key: 'experiences', visible: true },
+      { key: 'educations', visible: true },
+      { key: 'certifications', visible: true },
       { key: 'social_links', visible: true },
     ]);
   });
@@ -120,8 +204,18 @@ describe('PortfolioViewModel mapper & helpers', () => {
     expect(sanitizeAccentColor(undefined)).toBe(DEFAULT_ACCENT_COLOR);
 
     expect(resolveThemeKey('bento')).toBe('bento');
+    expect(resolveThemeKey('terminal')).toBe('terminal');
     expect(resolveThemeKey('unknown')).toBe('minimal');
 
+    expect(getThemeName('minimal')).toBe('Minimal');
+    expect(getThemeName('bento')).toBe('Bento');
+    expect(getThemeName('terminal')).toBe('Terminal');
+
+    expect(THEME_DEFINITIONS.map((theme) => theme.key)).toEqual([
+      'minimal',
+      'bento',
+      'terminal',
+    ]);
     expect(THEME_DEFINITIONS.every((theme) => theme.available)).toBe(true);
     expect(updateThemeSchema.safeParse({ themeKey: 'minimal' }).success).toBe(
       true,
@@ -129,8 +223,34 @@ describe('PortfolioViewModel mapper & helpers', () => {
     expect(updateThemeSchema.safeParse({ themeKey: 'bento' }).success).toBe(
       true,
     );
+    expect(updateThemeSchema.safeParse({ themeKey: 'terminal' }).success).toBe(
+      true,
+    );
     expect(updateThemeSchema.safeParse({ themeKey: 'neon' }).success).toBe(
       false,
     );
+  });
+
+  it('keeps src/components/themes strictly decoupled from DB, Supabase, and server layers', () => {
+    const themesDir = path.resolve(__dirname, '../../src/components/themes');
+    const files = collectThemeFiles(themesDir);
+    const forbiddenPrefixes = [
+      '@/db',
+      '@/lib/supabase',
+      '@/server',
+      '@/components/theme/',
+    ];
+
+    expect(files.length).toBeGreaterThan(0);
+
+    for (const filePath of files) {
+      const content = readFileSync(filePath, 'utf8');
+      for (const prefix of forbiddenPrefixes) {
+        expect(
+          content.includes(prefix),
+          `${path.basename(filePath)} must not import "${prefix}"`,
+        ).toBe(false);
+      }
+    }
   });
 });

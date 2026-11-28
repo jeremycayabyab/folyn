@@ -5,6 +5,22 @@ import {
   recordAnalyticsEvent,
 } from '@/server/repositories/analytics.repo';
 import {
+  createCertification,
+  deleteCertification,
+  listCertificationsByTenant,
+  reorderCertification,
+  updateCertification,
+  type CertificationMutationInput,
+} from '@/server/repositories/certifications.repo';
+import {
+  createEducation,
+  deleteEducation,
+  listEducationsByTenant,
+  reorderEducation,
+  updateEducation,
+  type EducationMutationInput,
+} from '@/server/repositories/educations.repo';
+import {
   createExperience,
   deleteExperience,
   listExperiencesByTenant,
@@ -77,6 +93,29 @@ const EXPERIENCE_INPUT: ExperienceMutationInput = {
   endDate: null,
   isCurrent: true,
   description: '',
+  highlights: ['Built multi-tenant engine', 'Cut build times by 40%'],
+};
+
+const EDUCATION_INPUT: EducationMutationInput = {
+  institution: 'State University',
+  degree: 'B.S. Computer Science',
+  fieldOfStudy: 'Systems',
+  location: 'Remote',
+  institutionUrl: null,
+  startDate: '2020-09-01',
+  endDate: '2024-06-01',
+  isCurrent: false,
+  gpaOrHonors: '3.9 GPA',
+  description: '',
+};
+
+const CERTIFICATION_INPUT: CertificationMutationInput = {
+  name: 'AWS Solutions Architect',
+  issuer: 'Amazon Web Services',
+  issueDate: '2025-02-01',
+  expirationDate: null,
+  credentialId: 'AWS-123',
+  credentialUrl: 'https://credly.com/badges/123',
 };
 
 let tenantA: TenantRow;
@@ -203,6 +242,64 @@ describe('Tenant isolation — experiences, skills, social links', () => {
     const [first] = await listExperiencesByTenant(tenantA.id, db);
     expect(first?.id).toBe(expA.id);
     expect(first?.company).toBe('Acme');
+    expect(first?.highlights).toEqual([
+      'Built multi-tenant engine',
+      'Cut build times by 40%',
+    ]);
+  });
+
+  it('Tenant B cannot mutate Tenant A educations', async () => {
+    const db = getTestDb();
+    const eduA = await createEducation(tenantA.id, EDUCATION_INPUT, db);
+    await createEducation(
+      tenantA.id,
+      { ...EDUCATION_INPUT, institution: 'Second College' },
+      db,
+    );
+
+    expect(await listEducationsByTenant(tenantB.id, db)).toHaveLength(0);
+    expect(
+      await updateEducation(
+        tenantB.id,
+        eduA.id,
+        { ...EDUCATION_INPUT, institution: 'Hijacked' },
+        db,
+      ),
+    ).toBeNull();
+    expect(await reorderEducation(tenantB.id, eduA.id, 'down', db)).toBe(false);
+    expect(await deleteEducation(tenantB.id, eduA.id, db)).toBe(false);
+
+    const [first] = await listEducationsByTenant(tenantA.id, db);
+    expect(first?.id).toBe(eduA.id);
+    expect(first?.institution).toBe('State University');
+  });
+
+  it('Tenant B cannot mutate Tenant A certifications', async () => {
+    const db = getTestDb();
+    const certA = await createCertification(tenantA.id, CERTIFICATION_INPUT, db);
+    await createCertification(
+      tenantA.id,
+      { ...CERTIFICATION_INPUT, name: 'CKA' },
+      db,
+    );
+
+    expect(await listCertificationsByTenant(tenantB.id, db)).toHaveLength(0);
+    expect(
+      await updateCertification(
+        tenantB.id,
+        certA.id,
+        { ...CERTIFICATION_INPUT, name: 'Hijacked' },
+        db,
+      ),
+    ).toBeNull();
+    expect(await reorderCertification(tenantB.id, certA.id, 'down', db)).toBe(
+      false,
+    );
+    expect(await deleteCertification(tenantB.id, certA.id, db)).toBe(false);
+
+    const [first] = await listCertificationsByTenant(tenantA.id, db);
+    expect(first?.id).toBe(certA.id);
+    expect(first?.name).toBe('AWS Solutions Architect');
   });
 
   it('Tenant B cannot mutate Tenant A skills', async () => {
@@ -325,9 +422,26 @@ describe('Tenant isolation — tenant record mutations require matching owner', 
     const db = getTestDb();
     const themed = await updateTenantTheme(tenantA.id, USER_A_ID, 'bento', db);
     const accented = await updateTenantAccentColor(tenantA.id, USER_A_ID, '#7c3aed', db);
+    const profiled = await updateTenantProfile(
+      tenantA.id,
+      USER_A_ID,
+      {
+        displayName: 'Alice Updated',
+        headline: 'Staff Engineer',
+        bio: '',
+        location: 'Remote',
+        resumeUrl: null,
+        contactEmail: null,
+        availabilityStatus: 'open_to_work',
+        availabilityNote: 'Remote · Senior roles',
+      },
+      db,
+    );
 
     expect(themed?.themeKey).toBe('bento');
     expect(accented?.accentColor).toBe('#7c3aed');
+    expect(profiled?.availabilityStatus).toBe('open_to_work');
+    expect(profiled?.availabilityNote).toBe('Remote · Senior roles');
   });
 });
 
@@ -345,6 +459,10 @@ describe('Tenant isolation — analytics', () => {
       db,
     );
     await recordAnalyticsEvent(
+      { ...base, tenantId: tenantA.id, eventType: 'project_click', referrerHost: 'github.com' },
+      db,
+    );
+    await recordAnalyticsEvent(
       { ...base, tenantId: tenantA.id, eventType: 'resume_click', referrerHost: null },
       db,
     );
@@ -356,10 +474,11 @@ describe('Tenant isolation — analytics', () => {
     const summaryA = await getTenantAnalyticsSummary(tenantA.id, 30, db);
     expect(summaryA).toMatchObject({
       pageViews: 2,
+      projectClicks: 1,
       resumeClicks: 1,
-      totalClicks: 1,
+      totalClicks: 2,
       recentPageViews: 2,
-      recentClicks: 1,
+      recentClicks: 2,
       topReferrers: [{ host: 'github.com', count: 2 }],
     });
 

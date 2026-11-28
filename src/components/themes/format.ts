@@ -42,11 +42,21 @@ export function groupSkillsByCategory(
   return Array.from(grouped.entries());
 }
 
+export function formatAvailabilityLabel(
+  status: Exclude<PortfolioViewModel['profile']['availabilityStatus'], null>,
+): string {
+  if (status === 'open_to_work') return 'Open to work';
+  if (status === 'freelance') return 'Available for freelance';
+  return 'Open to collaborating';
+}
+
 export function getVisibleSections(portfolio: PortfolioViewModel) {
   return portfolio.sectionOrder.filter((item) => {
     if (!item.visible) return false;
     if (item.key === 'projects') return portfolio.projects.length > 0;
     if (item.key === 'experiences') return portfolio.experiences.length > 0;
+    if (item.key === 'educations') return portfolio.educations.length > 0;
+    if (item.key === 'certifications') return portfolio.certifications.length > 0;
     if (item.key === 'skills') return portfolio.skills.length > 0;
     if (item.key === 'social_links') return portfolio.socialLinks.length > 0;
     return false;

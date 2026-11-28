@@ -88,6 +88,14 @@ export function ExperienceItemCard({
               {experience.description}
             </p>
           ) : null}
+
+          {experience.highlights.length > 0 ? (
+            <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
+              {experience.highlights.map((bullet, idx) => (
+                <li key={`${experience.id}-highlight-${idx}`}>{bullet}</li>
+              ))}
+            </ul>
+          ) : null}
         </div>
 
         <SectionItemControls

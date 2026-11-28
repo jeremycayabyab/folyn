@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/ui/submit-button';
 
 interface SectionItemControlsProps {
   itemId: string;
@@ -32,8 +33,8 @@ export function SectionItemControls({
       <form action={reorderAction}>
         <input type="hidden" name={idFieldName} value={itemId} />
         <input type="hidden" name="direction" value="up" />
-        <Button
-          type="submit"
+        <SubmitButton
+          pendingIconOnly
           variant="outline"
           size="icon"
           disabled={isFirst}
@@ -41,14 +42,14 @@ export function SectionItemControls({
           title="Move up"
         >
           <ArrowUp className="size-3.5" />
-        </Button>
+        </SubmitButton>
       </form>
 
       <form action={reorderAction}>
         <input type="hidden" name={idFieldName} value={itemId} />
         <input type="hidden" name="direction" value="down" />
-        <Button
-          type="submit"
+        <SubmitButton
+          pendingIconOnly
           variant="outline"
           size="icon"
           disabled={isLast}
@@ -56,7 +57,7 @@ export function SectionItemControls({
           title="Move down"
         >
           <ArrowDown className="size-3.5" />
-        </Button>
+        </SubmitButton>
       </form>
 
       <Button
@@ -76,9 +77,13 @@ export function SectionItemControls({
         <div className="flex items-center gap-1">
           <form action={deleteAction}>
             <input type="hidden" name={idFieldName} value={itemId} />
-            <Button type="submit" variant="destructive" size="sm">
+            <SubmitButton
+              variant="destructive"
+              size="sm"
+              pendingText="Deleting..."
+            >
               Confirm
-            </Button>
+            </SubmitButton>
           </form>
           <Button
             type="button"

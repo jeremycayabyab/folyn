@@ -45,11 +45,13 @@ describe('updateAccentColorSchema', () => {
 });
 
 describe('updateSectionConfigSchema', () => {
-  it('accepts a valid 4-section configuration preserving array order', () => {
+  it('accepts a valid 6-section configuration preserving array order', () => {
     const parsed = updateSectionConfigSchema.safeParse({
       order: [
         { key: 'skills', visible: false },
         { key: 'projects', visible: true },
+        { key: 'educations', visible: true },
+        { key: 'certifications', visible: false },
         { key: 'social_links', visible: true },
         { key: 'experiences', visible: true },
       ],
@@ -61,6 +63,8 @@ describe('updateSectionConfigSchema', () => {
         order: [
           { key: 'skills', visible: false },
           { key: 'projects', visible: true },
+          { key: 'educations', visible: true },
+          { key: 'certifications', visible: false },
           { key: 'social_links', visible: true },
           { key: 'experiences', visible: true },
         ],
@@ -80,6 +84,8 @@ describe('updateSectionConfigSchema', () => {
       order: [
         { key: 'projects', visible: true },
         { key: 'projects', visible: true },
+        { key: 'educations', visible: true },
+        { key: 'certifications', visible: true },
         { key: 'skills', visible: true },
         { key: 'social_links', visible: true },
       ],
@@ -101,6 +107,8 @@ describe('updateSectionConfigSchema', () => {
       order: [
         { key: 'projects', visible: true },
         { key: 'experiences', visible: true },
+        { key: 'educations', visible: true },
+        { key: 'certifications', visible: true },
         { key: 'skills', visible: true },
         { key: 'testimonials', visible: true },
       ],

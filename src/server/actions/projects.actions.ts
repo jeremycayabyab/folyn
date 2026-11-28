@@ -1,7 +1,10 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { uploadOwnedAsset } from '@/lib/supabase/storage';
+import {
+  deleteOwnedAssetByPublicUrl,
+  uploadOwnedAsset,
+} from '@/lib/supabase/storage';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
 import {
@@ -15,6 +18,7 @@ import {
 import {
   createProject,
   deleteProject,
+  findProjectByIdForTenant,
   reorderProject,
   toggleProjectFeatured,
   updateProject,
@@ -96,6 +100,7 @@ export async function createProjectAction(
   }
 
   let imageUrl = parsed.data.imageUrl;
+  let uploadedImageUrl: string | null = null;
   const imageFile = formData.get('imageFile');
   if (imageFile instanceof File && imageFile.size > 0) {
     const upload = await uploadOwnedAsset({
@@ -106,13 +111,21 @@ export async function createProjectAction(
     if (!upload.ok) {
       return { error: upload.error };
     }
+    uploadedImageUrl = upload.publicUrl;
     imageUrl = upload.publicUrl;
   }
 
-  await createProject(tenant.id, {
-    ...parsed.data,
-    imageUrl,
-  });
+  try {
+    await createProject(tenant.id, {
+      ...parsed.data,
+      imageUrl,
+    });
+  } catch (error) {
+    if (uploadedImageUrl) {
+      await deleteOwnedAssetByPublicUrl(user.id, uploadedImageUrl);
+    }
+    throw error;
+  }
 
   revalidateProjectPaths(tenant.username);
   return { success: 'Project added.' };
@@ -136,8 +149,14 @@ export async function updateProjectAction(
     return parsed.state;
   }
 
+  const existing = await findProjectByIdForTenant(tenant.id, idResult.data);
+  if (!existing) {
+    return { error: 'Project not found for your account.' };
+  }
+
   let imageUrl =
     formData.get('removeImage') === 'true' ? null : parsed.data.imageUrl;
+  let uploadedImageUrl: string | null = null;
 
   const imageFile = formData.get('imageFile');
   if (imageFile instanceof File && imageFile.size > 0) {
@@ -149,16 +168,32 @@ export async function updateProjectAction(
     if (!upload.ok) {
       return { error: upload.error };
     }
+    uploadedImageUrl = upload.publicUrl;
     imageUrl = upload.publicUrl;
   }
 
-  const updated = await updateProject(tenant.id, idResult.data, {
-    ...parsed.data,
-    imageUrl,
-  });
+  let updated;
+  try {
+    updated = await updateProject(tenant.id, idResult.data, {
+      ...parsed.data,
+      imageUrl,
+    });
+  } catch (error) {
+    if (uploadedImageUrl) {
+      await deleteOwnedAssetByPublicUrl(user.id, uploadedImageUrl);
+    }
+    throw error;
+  }
 
   if (!updated) {
+    if (uploadedImageUrl) {
+      await deleteOwnedAssetByPublicUrl(user.id, uploadedImageUrl);
+    }
     return { error: 'Project not found for your account.' };
+  }
+
+  if (existing.imageUrl && existing.imageUrl !== updated.imageUrl) {
+    await deleteOwnedAssetByPublicUrl(user.id, existing.imageUrl);
   }
 
   revalidateProjectPaths(tenant.username);
@@ -166,7 +201,7 @@ export async function updateProjectAction(
 }
 
 export async function deleteProjectAction(formData: FormData): Promise<void> {
-  const { tenant } = await requireOwnedTenant({
+  const { user, tenant } = await requireOwnedTenant({
     nextPath: '/dashboard/projects',
   });
 
@@ -175,7 +210,12 @@ export async function deleteProjectAction(formData: FormData): Promise<void> {
     return;
   }
 
-  await deleteProject(tenant.id, idResult.data);
+  const existing = await findProjectByIdForTenant(tenant.id, idResult.data);
+  const deleted = await deleteProject(tenant.id, idResult.data);
+  if (deleted && existing?.imageUrl) {
+    await deleteOwnedAssetByPublicUrl(user.id, existing.imageUrl);
+  }
+
   revalidateProjectPaths(tenant.username);
 }
 

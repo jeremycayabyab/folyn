@@ -1,7 +1,11 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { uploadOwnedAsset } from '@/lib/supabase/storage';
+import { getThemeName } from '@/lib/portfolio/themes';
+import {
+  deleteOwnedAssetByPublicUrl,
+  uploadOwnedAsset,
+} from '@/lib/supabase/storage';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
 import {
@@ -39,6 +43,8 @@ const PROFILE_FIELDS: ReadonlySet<string> = new Set<ProfileFieldName>([
   'location',
   'resumeUrl',
   'contactEmail',
+  'availabilityStatus',
+  'availabilityNote',
 ]);
 
 export async function updateProfileAction(
@@ -56,6 +62,8 @@ export async function updateProfileAction(
     location: getFormString(formData, 'location'),
     resumeUrl: getFormString(formData, 'resumeUrl'),
     contactEmail: getFormString(formData, 'contactEmail'),
+    availabilityStatus: getFormString(formData, 'availabilityStatus'),
+    availabilityNote: getFormString(formData, 'availabilityNote'),
   });
 
   if (!parsed.success) {
@@ -98,6 +106,7 @@ export async function uploadAvatarAction(
     return { error: 'Please select a JPEG, PNG, or WebP image to upload.' };
   }
 
+  const previousAvatarUrl = tenant.avatarUrl;
   const upload = await uploadOwnedAsset({
     userId: user.id,
     folder: 'avatars',
@@ -108,13 +117,25 @@ export async function uploadAvatarAction(
     return { error: upload.error };
   }
 
-  const updated = await updateTenantAvatarUrl(
-    tenant.id,
-    user.id,
-    upload.publicUrl,
-  );
+  let updated;
+  try {
+    updated = await updateTenantAvatarUrl(
+      tenant.id,
+      user.id,
+      upload.publicUrl,
+    );
+  } catch (error) {
+    await deleteOwnedAssetByPublicUrl(user.id, upload.publicUrl);
+    throw error;
+  }
+
   if (!updated) {
+    await deleteOwnedAssetByPublicUrl(user.id, upload.publicUrl);
     return { error: 'Image uploaded, but failed to save avatar URL.' };
+  }
+
+  if (previousAvatarUrl && previousAvatarUrl !== upload.publicUrl) {
+    await deleteOwnedAssetByPublicUrl(user.id, previousAvatarUrl);
   }
 
   revalidateTenantPaths(tenant.username);
@@ -126,7 +147,12 @@ export async function removeAvatarAction(): Promise<void> {
     nextPath: '/dashboard/profile',
   });
 
-  await updateTenantAvatarUrl(tenant.id, user.id, null);
+  const previousAvatarUrl = tenant.avatarUrl;
+  const updated = await updateTenantAvatarUrl(tenant.id, user.id, null);
+  if (updated && previousAvatarUrl) {
+    await deleteOwnedAssetByPublicUrl(user.id, previousAvatarUrl);
+  }
+
   revalidateTenantPaths(tenant.username);
 }
 
@@ -187,7 +213,7 @@ export async function updateThemeAction(
 
   revalidateTenantPaths(tenant.username);
   return {
-    success: `Switched theme to ${updated.themeKey === 'bento' ? 'Bento' : 'Minimal'}.`,
+    success: `Switched theme to ${getThemeName(updated.themeKey)}.`,
     themeKey: updated.themeKey,
   };
 }

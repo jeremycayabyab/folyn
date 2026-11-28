@@ -67,7 +67,7 @@ export function ThemeSwitcherCard({ initialThemeKey }: ThemeSwitcherCardProps) {
           </div>
         ) : null}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           {THEME_DEFINITIONS.map((theme) => {
             const isSelected = activeTheme === theme.key;
 
@@ -78,7 +78,7 @@ export function ThemeSwitcherCard({ initialThemeKey }: ThemeSwitcherCardProps) {
                   type="submit"
                   disabled={isPending || isSelected}
                   className={cn(
-                    'flex w-full flex-col gap-3 rounded-xl border p-4 text-left transition-all',
+                    'flex h-full w-full flex-col gap-3 rounded-xl border p-4 text-left transition-all',
                     isSelected
                       ? 'border-primary bg-primary/5 ring-1 ring-primary'
                       : 'hover:border-foreground/30 hover:bg-muted/40',
@@ -93,13 +93,26 @@ export function ThemeSwitcherCard({ initialThemeKey }: ThemeSwitcherCardProps) {
                         <div className="h-7 w-full rounded border bg-muted/40" />
                         <div className="h-7 w-full rounded border bg-muted/40" />
                       </div>
-                    ) : (
+                    ) : theme.key === 'bento' ? (
                       <div className="grid grid-cols-3 gap-1.5">
                         <div className="col-span-2 h-8 rounded border bg-foreground/10" />
                         <div className="h-8 rounded border bg-muted/60" />
                         <div className="col-span-3 h-7 rounded border bg-muted/40" />
                         <div className="h-6 rounded border bg-muted/40" />
                         <div className="col-span-2 h-6 rounded border bg-muted/40" />
+                      </div>
+                    ) : (
+                      <div className="overflow-hidden rounded border bg-muted/20">
+                        <div className="flex items-center gap-1 border-b bg-muted/60 px-2 py-1">
+                          <span className="size-1.5 rounded-full bg-foreground/25" />
+                          <span className="size-1.5 rounded-full bg-foreground/25" />
+                          <span className="size-1.5 rounded-full bg-foreground/25" />
+                        </div>
+                        <div className="space-y-1.5 p-2">
+                          <div className="h-2 w-16 rounded bg-foreground/25" />
+                          <div className="h-5 w-full rounded border bg-background/80" />
+                          <div className="h-5 w-full rounded border bg-background/80" />
+                        </div>
                       </div>
                     )}
                   </div>

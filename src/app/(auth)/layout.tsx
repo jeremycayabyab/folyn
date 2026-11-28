@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
 
 export default function AuthLayout({
   children,
@@ -6,7 +7,10 @@ export default function AuthLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4 py-12">
+      <div className="fixed top-4 right-4 z-40">
+        <ColorModeToggle className="shadow-xs" />
+      </div>
       <Link
         href="/"
         className="mb-8 flex items-center gap-2 font-semibold tracking-tight"

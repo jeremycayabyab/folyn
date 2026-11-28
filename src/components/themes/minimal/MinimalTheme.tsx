@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
+  formatAvailabilityLabel,
   formatMonthYear,
   getVisibleSections,
   groupSkillsByCategory,
@@ -19,7 +20,15 @@ interface MinimalThemeProps {
 }
 
 export function MinimalTheme({ portfolio }: MinimalThemeProps) {
-  const { profile, projects, experiences, skills, socialLinks } = portfolio;
+  const {
+    profile,
+    projects,
+    experiences,
+    educations,
+    certifications,
+    skills,
+    socialLinks,
+  } = portfolio;
 
   const initials = profile.displayName.trim().slice(0, 2).toUpperCase();
   const groupedSkills = groupSkillsByCategory(skills);
@@ -64,6 +73,25 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                   <MapPin className="size-3.5" />
                   <span>{profile.location}</span>
                 </p>
+              ) : null}
+
+              {profile.availabilityStatus ? (
+                <div className="pt-1">
+                  <Badge variant="outline" className="gap-2 font-mono text-xs">
+                    <span
+                      className="size-2 rounded-full"
+                      style={{ backgroundColor: 'var(--portfolio-accent)' }}
+                    />
+                    <span>
+                      {formatAvailabilityLabel(profile.availabilityStatus)}
+                    </span>
+                    {profile.availabilityNote ? (
+                      <span className="font-sans font-normal text-muted-foreground">
+                        · {profile.availabilityNote}
+                      </span>
+                    ) : null}
+                  </Badge>
+                </div>
               ) : null}
             </div>
           </div>
@@ -263,6 +291,133 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                             <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
                               {exp.description}
                             </p>
+                          ) : null}
+                          {exp.highlights.length > 0 ? (
+                            <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
+                              {exp.highlights.map((bullet, idx) => (
+                                <li key={`${exp.id}-highlight-${idx}`}>
+                                  {bullet}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (section.key === 'educations') {
+                return (
+                  <section key="educations" className="space-y-5">
+                    <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Education
+                    </h2>
+                    <div className="space-y-6 border-l pl-5">
+                      {educations.map((edu) => (
+                        <article key={edu.id} className="space-y-1.5">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 className="font-semibold tracking-tight">
+                              {edu.degree}
+                              {edu.fieldOfStudy ? (
+                                <span className="font-normal text-muted-foreground">
+                                  {' '}
+                                  in {edu.fieldOfStudy}
+                                </span>
+                              ) : null}{' '}
+                              ·{' '}
+                              {edu.institutionUrl ? (
+                                <a
+                                  href={edu.institutionUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline underline-offset-4"
+                                  style={{ color: 'var(--portfolio-accent)' }}
+                                >
+                                  {edu.institution}
+                                </a>
+                              ) : (
+                                edu.institution
+                              )}
+                            </h3>
+                            <span className="font-mono text-xs text-muted-foreground">
+                              {formatMonthYear(edu.startDate)} —{' '}
+                              {edu.isCurrent
+                                ? 'Present'
+                                : edu.endDate
+                                  ? formatMonthYear(edu.endDate)
+                                  : ''}
+                            </span>
+                          </div>
+                          {edu.location || edu.gpaOrHonors ? (
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                              {edu.location ? <span>{edu.location}</span> : null}
+                              {edu.gpaOrHonors ? (
+                                <Badge
+                                  variant="outline"
+                                  className="font-mono text-[11px]"
+                                >
+                                  {edu.gpaOrHonors}
+                                </Badge>
+                              ) : null}
+                            </div>
+                          ) : null}
+                          {edu.description ? (
+                            <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                              {edu.description}
+                            </p>
+                          ) : null}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                );
+              }
+
+              if (section.key === 'certifications') {
+                return (
+                  <section key="certifications" className="space-y-5">
+                    <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Certifications
+                    </h2>
+                    <div className="space-y-3">
+                      {certifications.map((cert) => (
+                        <article
+                          key={cert.id}
+                          className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-semibold tracking-tight">
+                                {cert.name}
+                              </h3>
+                              <span className="text-sm text-muted-foreground">
+                                · {cert.issuer}
+                              </span>
+                            </div>
+                            <p className="font-mono text-xs text-muted-foreground">
+                              Issued {formatMonthYear(cert.issueDate)}
+                              {cert.expirationDate
+                                ? ` · Expires ${formatMonthYear(cert.expirationDate)}`
+                                : ''}
+                              {cert.credentialId
+                                ? ` · ID: ${cert.credentialId}`
+                                : ''}
+                            </p>
+                          </div>
+
+                          {cert.credentialUrl ? (
+                            <a
+                              href={cert.credentialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex shrink-0 items-center gap-1 text-sm font-medium underline underline-offset-4"
+                              style={{ color: 'var(--portfolio-accent)' }}
+                            >
+                              Verify credential
+                              <ExternalLink className="size-3.5" />
+                            </a>
                           ) : null}
                         </article>
                       ))}

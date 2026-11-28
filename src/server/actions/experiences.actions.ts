@@ -31,6 +31,7 @@ const EXPERIENCE_FIELDS: ReadonlySet<string> = new Set<ExperienceFieldName>([
   'startDate',
   'endDate',
   'description',
+  'highlights',
 ]);
 
 function parseExperienceFormData(
@@ -38,6 +39,10 @@ function parseExperienceFormData(
 ):
   | { ok: true; data: ExperienceFormInput }
   | { ok: false; state: ExperienceActionState } {
+  const rawHighlights = formData
+    .getAll('highlights')
+    .filter((value): value is string => typeof value === 'string');
+
   const parsed = experienceFormSchema.safeParse({
     company: getFormString(formData, 'company'),
     role: getFormString(formData, 'role'),
@@ -47,6 +52,7 @@ function parseExperienceFormData(
     endDate: getFormString(formData, 'endDate'),
     isCurrent: formData.get('isCurrent') === 'on',
     description: getFormString(formData, 'description'),
+    highlights: rawHighlights,
   });
 
   if (!parsed.success) {

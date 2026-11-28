@@ -9,11 +9,18 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 
-export type ThemeKey = 'minimal' | 'bento';
+export type ThemeKey = 'minimal' | 'bento' | 'terminal';
+
+export type AvailabilityStatus =
+  | 'open_to_work'
+  | 'freelance'
+  | 'collaborating';
 
 export type PortfolioSectionKey =
   | 'projects'
   | 'experiences'
+  | 'educations'
+  | 'certifications'
   | 'skills'
   | 'social_links';
 
@@ -30,6 +37,8 @@ export const DEFAULT_SECTION_CONFIG: SectionConfig = {
   order: [
     { key: 'projects', visible: true },
     { key: 'experiences', visible: true },
+    { key: 'educations', visible: true },
+    { key: 'certifications', visible: true },
     { key: 'skills', visible: true },
     { key: 'social_links', visible: true },
   ],
@@ -48,6 +57,12 @@ export const tenants = pgTable(
     avatarUrl: text('avatar_url'),
     resumeUrl: text('resume_url'),
     contactEmail: varchar('contact_email', { length: 255 }),
+    availabilityStatus: varchar('availability_status', {
+      length: 32,
+    }).$type<AvailabilityStatus>(),
+    availabilityNote: varchar('availability_note', { length: 100 })
+      .notNull()
+      .default(''),
     themeKey: varchar('theme_key', { length: 32 })
       .$type<ThemeKey>()
       .notNull()

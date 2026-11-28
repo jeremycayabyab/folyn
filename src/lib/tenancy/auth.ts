@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { redirect } from 'next/navigation';
 import type { TenantRow } from '@/db/schema';
@@ -10,16 +11,25 @@ export interface OwnedTenantContext {
   tenant: TenantRow;
 }
 
-/**
- * Returns the authenticated Supabase user for the current server request, or `null`.
- */
-export async function getSessionUser(): Promise<User | null> {
+const getCachedSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   return user;
+});
+
+const getCachedTenantByUserId = cache(
+  async (userId: string): Promise<TenantRow | null> =>
+    findTenantByUserId(userId),
+);
+
+/**
+ * Returns the authenticated Supabase user for the current server request, or `null`.
+ */
+export async function getSessionUser(): Promise<User | null> {
+  return getCachedSessionUser();
 }
 
 /**
@@ -45,7 +55,7 @@ export async function requireOwnedTenant(options?: {
   nextPath?: string;
 }): Promise<OwnedTenantContext> {
   const user = await requireSessionUser(options?.nextPath ?? '/dashboard');
-  const tenant = await findTenantByUserId(user.id);
+  const tenant = await getCachedTenantByUserId(user.id);
 
   if (!tenant) {
     redirect('/onboarding');

@@ -81,7 +81,6 @@ export function PortfolioAnalyticsTracker({
       eventType,
       targetId: anchor.getAttribute('data-analytics-target-id') || null,
       targetUrl: anchor.getAttribute('href') || null,
-      referrer: typeof document !== 'undefined' ? document.referrer || null : null,
     });
   }
 

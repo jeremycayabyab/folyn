@@ -15,6 +15,20 @@
       "when": 1795744593007,
       "tag": "0001_rls_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795845768613,
+      "tag": "0002_profile_status_highlights_education_certs",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795845786202,
+      "tag": "0003_educations_certifications_rls",
+      "breakpoints": true
     }
   ]
 }

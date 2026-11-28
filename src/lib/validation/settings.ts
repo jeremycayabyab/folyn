@@ -20,6 +20,8 @@ export const ACCENT_COLOR_PRESETS = [
 export const SECTION_KEYS = [
   'projects',
   'experiences',
+  'educations',
+  'certifications',
   'skills',
   'social_links',
 ] as const satisfies readonly PortfolioSectionKey[];
@@ -35,6 +37,15 @@ export const SECTION_LABELS: Record<
   experiences: {
     title: 'Experiences',
     description: 'Work history, roles, dates, and key accomplishments.',
+  },
+  educations: {
+    title: 'Education',
+    description: 'Degrees, universities, bootcamps, and academic honors.',
+  },
+  certifications: {
+    title: 'Certifications',
+    description:
+      'Verified credentials, cloud certs, and professional licenses.',
   },
   skills: {
     title: 'Skills',

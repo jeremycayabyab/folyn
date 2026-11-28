@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Code2, Eye, Layers, ShieldCheck } from 'lucide-react';
+import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -32,7 +33,7 @@ const FEATURES = [
   {
     title: 'Switchable Themes',
     description:
-      'Minimal and Bento themes render from one typed PortfolioViewModel contract with zero database coupling.',
+      'Minimal, Bento, and Terminal themes render from one typed PortfolioViewModel contract with zero database coupling.',
     icon: Layers,
   },
 ] as const;
@@ -49,6 +50,7 @@ export default function MarketingHomePage() {
             <span>Folyn</span>
           </Link>
           <nav className="flex items-center gap-3">
+            <ColorModeToggle />
             <Button variant="ghost" size="sm" asChild>
               <Link href="/login">Sign in</Link>
             </Button>

@@ -1,8 +1,15 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PortfolioAnalyticsTracker } from '@/components/portfolio/PortfolioAnalyticsTracker';
+import { PublicPortfolioSkeleton } from '@/components/portfolio/PublicPortfolioSkeleton';
+import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
 import { ThemeRenderer } from '@/components/themes/ThemeRenderer';
-import { getPublicPortfolioByUsername } from '@/lib/portfolio/queries';
+import type { TenantRow } from '@/db/schema';
+import {
+  getPublishedTenantByUsername,
+  loadPortfolioViewModelForTenant,
+} from '@/lib/portfolio/queries';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
 
 export const dynamic = 'force-dynamic';
@@ -15,19 +22,20 @@ export async function generateMetadata({
   params,
 }: PublicPortfolioPageProps): Promise<Metadata> {
   const { username } = await params;
-  const portfolio = await getPublicPortfolioByUsername(username);
+  const tenant = await getPublishedTenantByUsername(username);
 
-  if (!portfolio) {
+  if (!tenant) {
     return {
       title: 'Portfolio Not Found — Folyn',
     };
   }
 
-  const title = `${portfolio.profile.displayName} (@${portfolio.username}) — Folyn`;
+  const displayName = tenant.displayName.trim() || tenant.username;
+  const title = `${displayName} (@${tenant.username}) — Folyn`;
   const description =
-    portfolio.profile.headline ||
-    portfolio.profile.bio ||
-    `Portfolio of ${portfolio.profile.displayName} on Folyn.`;
+    tenant.headline ||
+    tenant.bio ||
+    `Portfolio of ${displayName} on Folyn.`;
 
   return {
     title,
@@ -36,7 +44,7 @@ export async function generateMetadata({
       title,
       description,
       type: 'profile',
-      url: getPublicPortfolioPath(portfolio.username),
+      url: getPublicPortfolioPath(tenant.username),
     },
     twitter: {
       card: 'summary_large_image',
@@ -46,19 +54,34 @@ export async function generateMetadata({
   };
 }
 
-export default async function PublicPortfolioPage({
-  params,
-}: PublicPortfolioPageProps) {
-  const { username } = await params;
-  const portfolio = await getPublicPortfolioByUsername(username);
-
-  if (!portfolio) {
-    notFound();
-  }
+async function PublishedPortfolioContent({ tenant }: { tenant: TenantRow }) {
+  const portfolio = await loadPortfolioViewModelForTenant(tenant);
 
   return (
     <PortfolioAnalyticsTracker username={portfolio.username}>
       <ThemeRenderer portfolio={portfolio} />
     </PortfolioAnalyticsTracker>
+  );
+}
+
+export default async function PublicPortfolioPage({
+  params,
+}: PublicPortfolioPageProps) {
+  const { username } = await params;
+  const tenant = await getPublishedTenantByUsername(username);
+
+  if (!tenant) {
+    notFound();
+  }
+
+  return (
+    <div className="relative">
+      <div className="fixed top-4 right-4 z-40">
+        <ColorModeToggle className="bg-background/85 shadow-xs backdrop-blur-sm" />
+      </div>
+      <Suspense fallback={<PublicPortfolioSkeleton />}>
+        <PublishedPortfolioContent tenant={tenant} />
+      </Suspense>
+    </div>
   );
 }
