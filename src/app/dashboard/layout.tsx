@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar';
 import { PublishStatusBanner } from '@/components/dashboard/PublishStatusBanner';
 import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
+import { FolynLogo } from '@/components/ui/FolynLogo';
 import { SubmitButton } from '@/components/ui/submit-button';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
 import { signOutAction } from '@/server/actions/auth.actions';
@@ -23,9 +24,7 @@ export default async function DashboardLayout({
             href="/dashboard"
             className="flex items-center gap-2 font-semibold tracking-tight"
           >
-            <span className="inline-flex size-7 items-center justify-center rounded-md bg-primary font-mono text-xs text-primary-foreground">
-              FL
-            </span>
+            <FolynLogo className="size-6" />
             <span>Folyn</span>
           </Link>
           <div className="flex items-center gap-3">

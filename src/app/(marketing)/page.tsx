@@ -3,6 +3,7 @@ import { ArrowRight, Code2, Eye, Layers, ShieldCheck } from 'lucide-react';
 import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { FolynLogo } from '@/components/ui/FolynLogo';
 import {
   Card,
   CardContent,
@@ -44,9 +45,7 @@ export default function MarketingHomePage() {
       <header className="border-b">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="inline-flex size-7 items-center justify-center rounded-md bg-primary font-mono text-xs text-primary-foreground">
-              FL
-            </span>
+            <FolynLogo className="size-6" />
             <span>Folyn</span>
           </Link>
           <nav className="flex items-center gap-3">

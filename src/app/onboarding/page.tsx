@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { ClaimSlugForm } from '@/components/onboarding/ClaimSlugForm';
 import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
 import { Badge } from '@/components/ui/badge';
+import { FolynLogo } from '@/components/ui/FolynLogo';
 import { SubmitButton } from '@/components/ui/submit-button';
 import { requireSessionUser } from '@/lib/tenancy/auth';
 import { usernameSlugSchema } from '@/lib/validation/slug';
@@ -48,8 +49,9 @@ export default async function OnboardingPage() {
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-6 py-12">
       <div className="flex items-center justify-between border-b pb-4">
         <div className="flex items-center gap-3">
-          <Link href="/" className="font-semibold tracking-tight">
-            Folyn
+          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+            <FolynLogo className="size-6" />
+            <span>Folyn</span>
           </Link>
           <Badge variant="secondary">Onboarding</Badge>
         </div>

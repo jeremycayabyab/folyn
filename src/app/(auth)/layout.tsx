@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ColorModeToggle } from '@/components/theme/ColorModeToggle';
+import { FolynLogo } from '@/components/ui/FolynLogo';
 
 export default function AuthLayout({
   children,
@@ -15,9 +16,7 @@ export default function AuthLayout({
         href="/"
         className="mb-8 flex items-center gap-2 font-semibold tracking-tight"
       >
-        <span className="inline-flex size-8 items-center justify-center rounded-md bg-primary font-mono text-xs text-primary-foreground">
-          FL
-        </span>
+        <FolynLogo className="size-7" />
         <span className="text-lg">Folyn</span>
       </Link>
       <div className="w-full max-w-md">{children}</div>

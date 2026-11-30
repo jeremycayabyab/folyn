@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <style>
+    .folyn-base { fill: #111827; }
+    .folyn-accent { fill: #2563EB; }
+    @media (prefers-color-scheme: dark) {
+      .folyn-base { fill: #FAFAFA; }
+      .folyn-accent { fill: #3B82F6; }
+    }
+  </style>
+  <rect x="10" y="10" width="80" height="22" rx="5" class="folyn-base" />
+  <rect x="10" y="38" width="24" height="24" rx="5" class="folyn-base" />
+  <rect x="40" y="38" width="40" height="24" rx="5" class="folyn-accent" />
+  <rect x="10" y="68" width="24" height="22" rx="5" class="folyn-base" />
+</svg>
