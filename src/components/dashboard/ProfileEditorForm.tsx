@@ -25,7 +25,6 @@ interface ProfileEditorFormProps {
     headline: string;
     bio: string;
     location: string;
-    resumeUrl: string;
     contactEmail: string;
     availabilityStatus: string;
     availabilityNote: string;
@@ -48,8 +47,7 @@ export function ProfileEditorForm({ initialValues }: ProfileEditorFormProps) {
       <CardHeader>
         <CardTitle className="text-base">Profile Details</CardTitle>
         <CardDescription>
-          This information appears in the hero and header of your public
-          portfolio.
+          This information appears at the top of your public portfolio.
         </CardDescription>
       </CardHeader>
 
@@ -141,38 +139,20 @@ export function ProfileEditorForm({ initialValues }: ProfileEditorFormProps) {
             ) : null}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="profile-resume-url">Resume URL</Label>
-              <Input
-                id="profile-resume-url"
-                name="resumeUrl"
-                type="url"
-                defaultValue={initialValues.resumeUrl}
-                placeholder="https://example.com/resume.pdf"
-              />
-              {state.fieldErrors?.resumeUrl ? (
-                <p className="text-xs text-destructive">
-                  {state.fieldErrors.resumeUrl}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="profile-contact-email">Public contact email</Label>
-              <Input
-                id="profile-contact-email"
-                name="contactEmail"
-                type="email"
-                defaultValue={initialValues.contactEmail}
-                placeholder="hello@example.com"
-              />
-              {state.fieldErrors?.contactEmail ? (
-                <p className="text-xs text-destructive">
-                  {state.fieldErrors.contactEmail}
-                </p>
-              ) : null}
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="profile-contact-email">Public contact email</Label>
+            <Input
+              id="profile-contact-email"
+              name="contactEmail"
+              type="email"
+              defaultValue={initialValues.contactEmail}
+              placeholder="hello@example.com"
+            />
+            {state.fieldErrors?.contactEmail ? (
+              <p className="text-xs text-destructive">
+                {state.fieldErrors.contactEmail}
+              </p>
+            ) : null}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

@@ -104,7 +104,7 @@ export async function signInWithGitHubAction(
     return {
       error:
         error?.message ??
-        'GitHub sign-in is not configured yet. Please use email and password or enable GitHub in Supabase.',
+        'GitHub sign-in is temporarily unavailable. Please sign in with your email and password.',
     };
   }
 

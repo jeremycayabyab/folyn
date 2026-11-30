@@ -37,9 +37,9 @@ export function ClaimSlugForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Claim your portfolio URL</CardTitle>
+        <CardTitle className="text-xl">Claim your portfolio link</CardTitle>
         <CardDescription>
-          Choose a unique handle for your public Folyn page. You can edit your
+          Choose a unique username for your public Folyn page. You can edit your
           profile and projects before publishing.
         </CardDescription>
       </CardHeader>
@@ -56,7 +56,7 @@ export function ClaimSlugForm({
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="onboarding-username">Username slug</Label>
+            <Label htmlFor="onboarding-username">Username</Label>
             <div className="flex items-center gap-2">
               <span className="inline-flex h-9 shrink-0 items-center rounded-md border bg-muted px-3 font-mono text-xs text-muted-foreground">
                 /u/
@@ -113,7 +113,7 @@ export function ClaimSlugForm({
             {isPending ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Claiming handle...
+                Claiming username...
               </>
             ) : (
               `Claim /u/${previewSlug}`

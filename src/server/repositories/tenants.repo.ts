@@ -117,7 +117,7 @@ export interface UpdateTenantProfileInput {
   headline: string;
   bio: string;
   location: string;
-  resumeUrl: string | null;
+  resumeUrl?: string | null;
   contactEmail: string | null;
   availabilityStatus?: AvailabilityStatus | null;
   availabilityNote?: string;
@@ -141,10 +141,28 @@ export async function updateTenantProfile(
       headline: input.headline,
       bio: input.bio,
       location: input.location,
-      resumeUrl: input.resumeUrl,
+      ...(input.resumeUrl !== undefined ? { resumeUrl: input.resumeUrl } : {}),
       contactEmail: input.contactEmail,
       availabilityStatus,
       availabilityNote,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))
+    .returning();
+
+  return updated ?? null;
+}
+
+export async function updateTenantResumeUrl(
+  tenantId: string,
+  userId: string,
+  resumeUrl: string | null,
+  db: Database = getDb(),
+): Promise<TenantRow | null> {
+  const [updated] = await db
+    .update(tenants)
+    .set({
+      resumeUrl,
       updatedAt: new Date(),
     })
     .where(and(eq(tenants.id, tenantId), eq(tenants.userId, userId)))

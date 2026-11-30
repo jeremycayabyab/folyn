@@ -3,12 +3,19 @@ import {
   buildUserAssetPath,
   detectImageMimeFromBytes,
   extractOwnedAssetPath,
+  isPdfMagicBytes,
   MAX_ASSET_BYTES,
+  MAX_RESUME_BYTES,
   validateImageBytes,
   validateImageFile,
+  validateResumeBytes,
+  validateResumeFile,
 } from '@/lib/supabase/storage';
 import { isSafeHttpUrl, isSafeLinkUrl, sanitizeUrl } from '@/lib/utils/url';
-import { updateProfileSchema } from '@/lib/validation/profile';
+import {
+  updateProfileSchema,
+  updateResumeUrlSchema,
+} from '@/lib/validation/profile';
 
 describe('URL sanitization', () => {
   it('allows https and http URLs and blocks unsafe schemes', () => {
@@ -260,10 +267,62 @@ describe('Storage image validation & path isolation', () => {
 
     expect(
       extractOwnedAssetPath(
+        `${supabaseUrl}/storage/v1/object/public/portfolio-assets/user-123/resumes/cv.pdf`,
+        'user-123',
+        supabaseUrl,
+      ),
+    ).toBe('user-123/resumes/cv.pdf');
+
+    expect(
+      extractOwnedAssetPath(
         `${supabaseUrl}/storage/v1/object/public/portfolio-assets/user-123/avatars/%2e%2e/secret.png`,
         'user-123',
         supabaseUrl,
       ),
     ).toBeNull();
+  });
+
+  it('validates PDF resume files, magic bytes, and external resume URLs', () => {
+    const pdfBytes = new TextEncoder().encode('%PDF-1.7\n1 0 obj\n<<>>\nendobj');
+    const fakePdfBytes = new TextEncoder().encode('<html>not a pdf</html>');
+
+    expect(validateResumeFile({ size: 2048, type: 'application/pdf' })).toEqual({
+      ok: true,
+    });
+    expect(
+      validateResumeFile({ size: 2048, type: '', name: 'resume.pdf' }),
+    ).toEqual({ ok: true });
+    expect(validateResumeFile({ size: 0, type: 'application/pdf' }).ok).toBe(
+      false,
+    );
+    expect(
+      validateResumeFile({
+        size: MAX_RESUME_BYTES + 1,
+        type: 'application/pdf',
+      }).ok,
+    ).toBe(false);
+    expect(validateResumeFile({ size: 1024, type: 'image/png' }).ok).toBe(false);
+
+    expect(isPdfMagicBytes(pdfBytes)).toBe(true);
+    expect(isPdfMagicBytes(fakePdfBytes)).toBe(false);
+
+    expect(validateResumeBytes(pdfBytes, 'application/pdf')).toEqual({
+      ok: true,
+    });
+    expect(validateResumeBytes(fakePdfBytes, 'application/pdf').ok).toBe(false);
+    expect(validateResumeBytes(pdfBytes, 'text/plain').ok).toBe(false);
+
+    expect(
+      updateResumeUrlSchema.safeParse({
+        resumeUrl: 'https://drive.google.com/file/d/abc/view',
+      }).success,
+    ).toBe(true);
+    expect(updateResumeUrlSchema.safeParse({ resumeUrl: '' }).success).toBe(
+      false,
+    );
+    expect(
+      updateResumeUrlSchema.safeParse({ resumeUrl: 'javascript:alert(1)' })
+        .success,
+    ).toBe(false);
   });
 });

@@ -40,7 +40,7 @@ export function SignupForm() {
       <CardHeader>
         <CardTitle className="text-xl">Create your Folyn account</CardTitle>
         <CardDescription>
-          Claim your /u/[username] handle and build your portfolio.
+          Claim your personal link and start building your portfolio.
         </CardDescription>
       </CardHeader>
 

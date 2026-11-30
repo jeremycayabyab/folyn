@@ -111,7 +111,7 @@ export function ProjectForm({
             id={`${idPrefix}-title`}
             name="title"
             defaultValue={initialProject?.title ?? ''}
-            placeholder="Folyn Portfolio Engine"
+            placeholder="My Portfolio Website"
             maxLength={120}
             required
           />
@@ -208,7 +208,7 @@ export function ProjectForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor={`${idPrefix}-image-file`}>
-            Upload thumbnail (JPEG/PNG/WebP, max 2 MB)
+            Upload thumbnail (JPG, PNG, or WebP, up to 2 MB)
           </Label>
           <Input
             id={`${idPrefix}-image-file`}

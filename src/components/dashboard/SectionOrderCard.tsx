@@ -96,8 +96,8 @@ export function SectionOrderCard({
             Section Visibility &amp; Order
           </CardTitle>
           <CardDescription>
-            Choose which sections appear on your public portfolio and preview,
-            and arrange the order they render top-to-bottom.
+            Choose which sections appear on your portfolio and arrange the order
+            visitors see them.
           </CardDescription>
         </div>
         <Button variant="outline" size="sm" asChild>

@@ -13,27 +13,27 @@ import {
 
 const FEATURES = [
   {
-    title: 'Claim Your /u/[username] URL',
+    title: 'Your Personal Portfolio Link',
     description:
-      'Pick a clean personal handle backed by reserved-slug protection and pluggable tenant resolution.',
+      'Claim a clean, memorable link to share on your resume, social profiles, and job applications.',
     icon: Code2,
   },
   {
-    title: 'Strict Tenant Isolation',
+    title: 'Private Until You’re Ready',
     description:
-      'Every dashboard mutation resolves ownership on the server and enforces defense-in-depth PostgreSQL RLS.',
+      'Your workspace stays private by default so you can build and refine your profile before going live.',
     icon: ShieldCheck,
   },
   {
-    title: 'Private Draft Preview',
+    title: 'Live Draft Preview',
     description:
-      'Edit projects, experience, and skills privately in /dashboard/preview before flipping your portfolio live.',
+      'Preview your full portfolio anytime before publishing changes to visitors.',
     icon: Eye,
   },
   {
     title: 'Switchable Themes',
     description:
-      'Minimal, Bento, and Terminal themes render from one typed PortfolioViewModel contract with zero database coupling.',
+      'Switch between Minimal, Bento, and Terminal layouts anytime while keeping all of your content intact.',
     icon: Layers,
   },
 ] as const;
@@ -64,13 +64,15 @@ export default function MarketingHomePage() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-16 px-6 py-16">
         <section className="flex flex-col items-start gap-6">
           <Badge variant="secondary" className="font-mono">
-            Portfolio Engine for Developers &amp; Builders
+            Portfolios for Developers &amp; Builders
           </Badge>
           <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
-            Build, preview, and publish your portfolio from one clean engine.
+            Build, preview, and publish your portfolio in minutes.
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Built for developers and builders: claim a unique <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm text-foreground">/u/username</code> route, curate your projects and experience in a private workspace, and switch between curated themes without rewriting your data.
+            Claim your personal Folyn link, organize your projects, experience,
+            education, and skills in a private dashboard, and switch themes
+            anytime without starting over.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <Button size="lg" asChild>
@@ -80,7 +82,7 @@ export default function MarketingHomePage() {
               </Link>
             </Button>
             <Button variant="outline" size="lg" asChild>
-              <Link href="/api/health">System health</Link>
+              <Link href="/signup">Create account</Link>
             </Button>
           </div>
         </section>
@@ -105,7 +107,7 @@ export default function MarketingHomePage() {
       </main>
 
       <footer className="border-t py-6 text-center text-xs text-muted-foreground">
-        Built with Next.js App Router, Drizzle ORM, Supabase, Tailwind CSS, and strict TypeScript.
+        Folyn — Build and share your portfolio with confidence.
       </footer>
     </div>
   );

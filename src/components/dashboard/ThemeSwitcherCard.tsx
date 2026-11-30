@@ -36,8 +36,8 @@ export function ThemeSwitcherCard({ initialThemeKey }: ThemeSwitcherCardProps) {
         <div className="space-y-1">
           <CardTitle className="text-base">Portfolio Theme</CardTitle>
           <CardDescription>
-            Switch layouts anytime—all themes render from your exact same
-            portfolio data.
+            Switch layouts anytime—your projects, experience, and profile stay
+            right where they are.
           </CardDescription>
         </div>
         <Button variant="outline" size="sm" asChild>

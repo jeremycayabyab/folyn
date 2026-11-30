@@ -33,7 +33,7 @@ export function PublishStatusBanner({
             {isPublished ? 'Published' : 'Draft'}
           </Badge>
           <span className="text-muted-foreground">
-            Public handle:{' '}
+            Portfolio link:{' '}
             {isPublished ? (
               <Link
                 href={publicPath}
@@ -52,8 +52,8 @@ export function PublishStatusBanner({
           </span>
           <span className="text-xs text-muted-foreground">
             {isPublished
-              ? 'Live to public visitors.'
-              : 'Private draft — hidden from public /u/[username] visitors.'}
+              ? 'Visible to anyone with your link.'
+              : 'Private draft — only you can see it until you publish.'}
           </span>
         </div>
 

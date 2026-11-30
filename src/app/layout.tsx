@@ -17,9 +17,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
-  title: 'Folyn — Multi-Tenant Portfolio Engine for Developers & Builders',
+  title: 'Folyn — Portfolios for Developers & Builders',
   description:
-    'Claim your /u/[username] URL, curate projects, experience, and skills in a private dashboard, preview drafts safely, and publish a fast portfolio.',
+    'Claim your personal portfolio link, showcase your projects, experience, and skills, preview drafts privately, and publish in minutes.',
 };
 
 export default function RootLayout({

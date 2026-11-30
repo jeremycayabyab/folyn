@@ -49,9 +49,8 @@ export function AccentColorCard({ initialAccentColor }: AccentColorCardProps) {
           <CardTitle className="text-base">Accent Color</CardTitle>
         </div>
         <CardDescription>
-          Sets <code className="text-xs">--portfolio-accent</code> across links,
-          highlights, badges, and section accents in Minimal, Bento, and
-          Terminal themes.
+          Choose the highlight color used for links, badges, and accents across
+          your portfolio.
         </CardDescription>
       </CardHeader>
 

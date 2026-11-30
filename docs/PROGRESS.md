@@ -50,6 +50,7 @@ Living handoff log so you can pick up this project seamlessly on another compute
 - **Route Typegen Before Typecheck:** Run `pnpm next typegen` before `pnpm typecheck` whenever adding new App Router routes so `.next/dev/types/validator.ts` stays in sync.
 - **Env Single Source of Truth:** All app environment variables live in `src/lib/env.ts` and `.env.example`, and must stay documented in Section 5 below (guarded by `tests/unit/env-sync.test.ts`).
 - **Zero-Secret Test Suites:** `pnpm test` runs offline via PGlite in-process Postgres (zero live DB required), and `pnpm test:e2e` runs zero-secret core Playwright smoke checks once Chromium is installed (`pnpm exec playwright install chromium`).
+- **User-Friendly UI Copy Standard:** All user-facing UI labels, descriptions, placeholders, and error messages must use plain, everyday language—never expose internal bucket names (`portfolio-assets`), DB/backend names (`PostgreSQL`, `RLS`, `Drizzle`, `Supabase`), internal concepts (`tenant`, `slug`, `PortfolioViewModel`, `MIME types`), CSS variable names, or internal file paths (enforced as Rule 9 in `AGENTS.md`).
 
 ---
 
@@ -58,7 +59,7 @@ Living handoff log so you can pick up this project seamlessly on another compute
 - [x] Create git-ignored `.env.local` on work machine (never committed).
 - [x] Configure Supabase Auth URLs (`Site URL: http://localhost:3000`, Redirect URL: `http://localhost:3000/auth/callback`) — verified for `M1.3`.
 - [x] Create GitHub OAuth App (`folyn(local)`) & connect to Supabase Auth GitHub provider — verified live OAuth redirect to `github.com`.
-- [x] Create Supabase Storage bucket `portfolio-assets` (Public, `2 MB` max, `image/jpeg, image/png, image/webp`) + owner-scoped RLS policies — completed for `M1.5`.
+- [x] Create Supabase Storage bucket `portfolio-assets` (Public, `2 MB` max, `image/jpeg, image/png, image/webp, application/pdf`) + owner-scoped RLS policies — completed for `M1.5` (add `application/pdf` in bucket settings for PDF resume uploads).
 - [ ] Import `jeremycayabyab/folyn` to Vercel Hobby & set the 5 production environment variables (`NEXT_PUBLIC_APP_URL` = live domain).
 - [ ] Add `https://<your-vercel-domain>/auth/callback` (and update Site URL) in Supabase Auth -> URL Configuration.
 - [ ] Run post-deploy live smoke checks (`/api/health`, `/login`, `/dashboard`, `/u/[username]`, `/u/[username]/opengraph-image`).

@@ -63,7 +63,7 @@ export const updateProfileSchema = z
       .trim()
       .max(100, 'Location must be 100 characters or fewer.')
       .default(''),
-    resumeUrl: optionalHttpUrlSchema,
+    resumeUrl: optionalHttpUrlSchema.optional(),
     contactEmail: optionalEmailSchema,
     availabilityStatus: optionalAvailabilityStatusSchema,
     availabilityNote: z
@@ -76,6 +76,18 @@ export const updateProfileSchema = z
     ...data,
     availabilityNote: data.availabilityStatus ? data.availabilityNote : '',
   }));
+
+export const updateResumeUrlSchema = z.object({
+  resumeUrl: optionalHttpUrlSchema.refine((val) => val !== null, {
+    message: 'Enter a valid http:// or https:// resume URL.',
+  }),
+});
+
+export interface ResumeActionState {
+  error?: string;
+  success?: string;
+  fieldError?: string;
+}
 
 export const togglePublishSchema = z.object({
   publish: z.boolean(),

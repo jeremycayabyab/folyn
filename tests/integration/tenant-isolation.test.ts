@@ -60,6 +60,7 @@ import {
   updateTenantAccentColor,
   updateTenantAvatarUrl,
   updateTenantProfile,
+  updateTenantResumeUrl,
   updateTenantSectionConfig,
   updateTenantTheme,
 } from '@/server/repositories/tenants.repo';
@@ -391,6 +392,9 @@ describe('Tenant isolation — tenant record mutations require matching owner', 
     ).toBeNull();
     expect(
       await updateTenantAvatarUrl(tenantA.id, USER_B_ID, 'https://evil.example/a.png', db),
+    ).toBeNull();
+    expect(
+      await updateTenantResumeUrl(tenantA.id, USER_B_ID, 'https://evil.example/cv.pdf', db),
     ).toBeNull();
     expect(await setTenantPublishState(tenantA.id, USER_B_ID, false, db)).toBeNull();
     expect(await updateTenantTheme(tenantA.id, USER_B_ID, 'bento', db)).toBeNull();

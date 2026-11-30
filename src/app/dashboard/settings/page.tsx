@@ -36,16 +36,16 @@ export default async function DashboardSettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Site &amp; Theme Summary</CardTitle>
+          <CardTitle className="text-base">Site Summary</CardTitle>
           <CardDescription>
-            Quick reference for your active public URL, publishing status, and
-            theme tokens.
+            Quick overview of your portfolio link, visibility, and accent
+            color.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1 rounded-lg border p-3">
-              <p className="text-xs text-muted-foreground">Public handle</p>
+              <p className="text-xs text-muted-foreground">Portfolio link</p>
               <p className="font-mono text-sm font-medium">{publicPath}</p>
             </div>
 

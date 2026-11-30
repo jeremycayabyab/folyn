@@ -10,7 +10,7 @@ test.describe('Core smoke tests (no external credentials required)', () => {
     await expect(page.getByText('Folyn', { exact: true }).first()).toBeVisible();
     await expect(
       page.getByRole('heading', {
-        name: 'Build, preview, and publish your portfolio from one clean engine.',
+        name: 'Build, preview, and publish your portfolio in minutes.',
       }),
     ).toBeVisible();
 

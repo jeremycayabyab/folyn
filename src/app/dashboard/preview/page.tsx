@@ -21,9 +21,9 @@ export default async function DashboardPreviewPage() {
       <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2.5 text-sm">
           <Eye className="size-4 text-muted-foreground" />
-          <span className="font-medium">Owner Draft Preview</span>
+          <span className="font-medium">Draft Preview</span>
           <Badge variant={portfolio.isPublished ? 'default' : 'secondary'}>
-            {portfolio.isPublished ? 'Live on public URL' : 'Private Draft'}
+            {portfolio.isPublished ? 'Published' : 'Private Draft'}
           </Badge>
           <Badge variant="outline" className="capitalize">
             {portfolio.themeKey} theme

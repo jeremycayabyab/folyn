@@ -5,22 +5,26 @@ import { getThemeName } from '@/lib/portfolio/themes';
 import {
   deleteOwnedAssetByPublicUrl,
   uploadOwnedAsset,
+  uploadOwnedResume,
 } from '@/lib/supabase/storage';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
 import {
   togglePublishSchema,
   updateProfileSchema,
+  updateResumeUrlSchema,
   updateThemeSchema,
   type ProfileActionState,
   type ProfileFieldName,
   type PublishActionState,
+  type ResumeActionState,
   type ThemeActionState,
 } from '@/lib/validation/profile';
 import {
   setTenantPublishState,
   updateTenantAvatarUrl,
   updateTenantProfile,
+  updateTenantResumeUrl,
   updateTenantTheme,
 } from '@/server/repositories/tenants.repo';
 
@@ -60,7 +64,6 @@ export async function updateProfileAction(
     headline: getFormString(formData, 'headline'),
     bio: getFormString(formData, 'bio'),
     location: getFormString(formData, 'location'),
-    resumeUrl: getFormString(formData, 'resumeUrl'),
     contactEmail: getFormString(formData, 'contactEmail'),
     availabilityStatus: getFormString(formData, 'availabilityStatus'),
     availabilityNote: getFormString(formData, 'availabilityNote'),
@@ -151,6 +154,109 @@ export async function removeAvatarAction(): Promise<void> {
   const updated = await updateTenantAvatarUrl(tenant.id, user.id, null);
   if (updated && previousAvatarUrl) {
     await deleteOwnedAssetByPublicUrl(user.id, previousAvatarUrl);
+  }
+
+  revalidateTenantPaths(tenant.username);
+}
+
+export async function uploadResumeAction(
+  _prevState: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard/profile',
+  });
+
+  const file = formData.get('resume');
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: 'Please select a PDF resume to upload.' };
+  }
+
+  const previousResumeUrl = tenant.resumeUrl;
+  const upload = await uploadOwnedResume({
+    userId: user.id,
+    file,
+  });
+
+  if (!upload.ok) {
+    return { error: upload.error };
+  }
+
+  let updated;
+  try {
+    updated = await updateTenantResumeUrl(
+      tenant.id,
+      user.id,
+      upload.publicUrl,
+    );
+  } catch (error) {
+    await deleteOwnedAssetByPublicUrl(user.id, upload.publicUrl);
+    throw error;
+  }
+
+  if (!updated) {
+    await deleteOwnedAssetByPublicUrl(user.id, upload.publicUrl);
+    return { error: 'Resume uploaded, but failed to save resume URL.' };
+  }
+
+  if (previousResumeUrl && previousResumeUrl !== upload.publicUrl) {
+    await deleteOwnedAssetByPublicUrl(user.id, previousResumeUrl);
+  }
+
+  revalidateTenantPaths(tenant.username);
+  return { success: 'Resume PDF uploaded.' };
+}
+
+export async function updateResumeUrlAction(
+  _prevState: ResumeActionState,
+  formData: FormData,
+): Promise<ResumeActionState> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard/profile',
+  });
+
+  const parsed = updateResumeUrlSchema.safeParse({
+    resumeUrl: getFormString(formData, 'resumeUrl'),
+  });
+
+  if (!parsed.success) {
+    const message =
+      parsed.error.issues[0]?.message ??
+      'Enter a valid http:// or https:// resume URL.';
+    return {
+      error: message,
+      fieldError: message,
+    };
+  }
+
+  const previousResumeUrl = tenant.resumeUrl;
+  const updated = await updateTenantResumeUrl(
+    tenant.id,
+    user.id,
+    parsed.data.resumeUrl,
+  );
+
+  if (!updated) {
+    return { error: 'Could not save resume link. Please try again.' };
+  }
+
+  if (previousResumeUrl && previousResumeUrl !== parsed.data.resumeUrl) {
+    await deleteOwnedAssetByPublicUrl(user.id, previousResumeUrl);
+  }
+
+  revalidateTenantPaths(tenant.username);
+  return { success: 'Resume link saved.' };
+}
+
+export async function removeResumeAction(): Promise<void> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard/profile',
+  });
+
+  const previousResumeUrl = tenant.resumeUrl;
+  const updated = await updateTenantResumeUrl(tenant.id, user.id, null);
+  if (updated && previousResumeUrl) {
+    await deleteOwnedAssetByPublicUrl(user.id, previousResumeUrl);
   }
 
   revalidateTenantPaths(tenant.username);

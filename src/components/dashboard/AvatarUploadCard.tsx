@@ -71,11 +71,8 @@ export function AvatarUploadCard({
       <CardHeader>
         <CardTitle className="text-base">Profile Avatar</CardTitle>
         <CardDescription>
-          Upload a JPEG, PNG, or WebP image (max 2 MB) stored in your isolated{' '}
-          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-            portfolio-assets
-          </code>{' '}
-          folder.
+          Upload a JPG, PNG, or WebP photo (up to 2 MB) to show on your
+          portfolio.
         </CardDescription>
       </CardHeader>
 

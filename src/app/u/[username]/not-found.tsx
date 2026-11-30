@@ -11,7 +11,7 @@ export default function PublicPortfolioNotFound() {
         Portfolio not found
       </h1>
       <p className="text-sm text-muted-foreground">
-        This handle does not exist yet or is still saved as a private draft.
+        This portfolio link doesn&apos;t exist yet or is still set to private.
       </p>
       <Button asChild>
         <Link href="/">Back to Folyn</Link>

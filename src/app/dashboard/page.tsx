@@ -92,12 +92,12 @@ export default async function DashboardPage() {
           <CardHeader>
             <CardTitle className="text-base">Portfolio Snapshot</CardTitle>
             <CardDescription>
-              Active handle, content counts, theme, and visibility status
+              Active link, content counts, theme, and visibility status
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Handle</span>
+              <span className="text-muted-foreground">Portfolio link</span>
               <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
                 {portfolioPath}
               </code>

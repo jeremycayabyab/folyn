@@ -23,11 +23,7 @@ export default async function DashboardSocialLinksPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Social Links</h1>
         <p className="text-sm text-muted-foreground">
-          Connect GitHub, LinkedIn, Dribbble, personal sites, or a direct{' '}
-          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-            mailto:
-          </code>{' '}
-          address.
+          Add your GitHub, LinkedIn, Dribbble, personal website, or contact email.
         </p>
       </div>
 
@@ -35,7 +31,7 @@ export default async function DashboardSocialLinksPage() {
         <CardHeader>
           <CardTitle className="text-base">Add Social Link</CardTitle>
           <CardDescription>
-            Links accept https://, http://, and mailto: schemes only.
+            Add web links (https://) or an email link (mailto:you@example.com).
           </CardDescription>
         </CardHeader>
         <CardContent>

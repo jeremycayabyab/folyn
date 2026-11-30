@@ -10,21 +10,36 @@ import {
   type ImageBytesValidationResult,
   type ImageValidationResult,
 } from '@/lib/utils/image-file';
+import {
+  ALLOWED_RESUME_MIME_TYPE,
+  isPdfMagicBytes,
+  MAX_RESUME_BYTES,
+  validateResumeBytes,
+  validateResumeFile,
+  type ResumeValidationResult,
+} from '@/lib/utils/resume-file';
 
 export const PORTFOLIO_ASSETS_BUCKET = 'portfolio-assets';
 export {
   ALLOWED_IMAGE_MIME_TYPES,
+  ALLOWED_RESUME_MIME_TYPE,
   detectImageMimeFromBytes,
+  isPdfMagicBytes,
   MAX_ASSET_BYTES,
+  MAX_RESUME_BYTES,
   validateImageBytes,
   validateImageFile,
+  validateResumeBytes,
+  validateResumeFile,
   type AllowedImageExtension,
   type AllowedImageMimeType,
   type ImageBytesValidationResult,
   type ImageValidationResult,
+  type ResumeValidationResult,
 };
 
-export type AssetFolder = 'avatars' | 'projects';
+export type AssetFolder = 'avatars' | 'projects' | 'resumes';
+export type AssetExtension = AllowedImageExtension | 'pdf';
 
 const PUBLIC_BUCKET_PATH_PREFIX = `/storage/v1/object/public/${PORTFOLIO_ASSETS_BUCKET}/`;
 
@@ -49,7 +64,7 @@ function normalizeCleanUserId(userId: string): string | null {
 export function buildUserAssetPath(
   userId: string,
   folder: AssetFolder,
-  extension: AllowedImageExtension,
+  extension: AssetExtension,
   uniqueId?: string,
 ): string {
   const cleanUserId = normalizeCleanUserId(userId);
@@ -120,7 +135,9 @@ export function extractOwnedAssetPath(
   const [ownerSegment, folderSegment, fileSegment] = segments;
   if (
     ownerSegment !== cleanUserId ||
-    (folderSegment !== 'avatars' && folderSegment !== 'projects') ||
+    (folderSegment !== 'avatars' &&
+      folderSegment !== 'projects' &&
+      folderSegment !== 'resumes') ||
     !fileSegment ||
     fileSegment === '.' ||
     fileSegment.includes('..') ||
@@ -175,8 +192,68 @@ export async function uploadOwnedAsset(params: {
     if (error.message.toLowerCase().includes('bucket')) {
       return {
         ok: false,
+        error: 'File uploads are temporarily unavailable. Please try again later.',
+      };
+    }
+
+    return { ok: false, error: error.message };
+  }
+
+  const { data } = supabase.storage
+    .from(PORTFOLIO_ASSETS_BUCKET)
+    .getPublicUrl(path);
+
+  return {
+    ok: true,
+    publicUrl: data.publicUrl,
+    path,
+  };
+}
+
+export async function uploadOwnedResume(params: {
+  userId: string;
+  file: File;
+}): Promise<UploadAssetResult> {
+  const validation = validateResumeFile({
+    size: params.file.size,
+    type: params.file.type,
+    name: params.file.name,
+  });
+
+  if (!validation.ok) {
+    return validation;
+  }
+
+  const bytes = new Uint8Array(await params.file.arrayBuffer());
+  const contentCheck = validateResumeBytes(bytes, params.file.type);
+  if (!contentCheck.ok) {
+    return contentCheck;
+  }
+
+  const path = buildUserAssetPath(params.userId, 'resumes', 'pdf');
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.storage
+    .from(PORTFOLIO_ASSETS_BUCKET)
+    .upload(path, bytes, {
+      contentType: ALLOWED_RESUME_MIME_TYPE,
+      cacheControl: '3600',
+      upsert: false,
+    });
+
+  if (error) {
+    const lower = error.message.toLowerCase();
+    if (lower.includes('bucket')) {
+      return {
+        ok: false,
+        error: 'File uploads are temporarily unavailable. Please try again later.',
+      };
+    }
+
+    if (lower.includes('mime')) {
+      return {
+        ok: false,
         error:
-          'Storage bucket "portfolio-assets" is not set up yet. Create it in Supabase Storage and run src/db/sql/storage-policies.sql.',
+          'PDF uploads are not enabled yet. Please try again later or use an external resume link.',
       };
     }
 

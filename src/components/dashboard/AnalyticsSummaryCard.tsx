@@ -61,8 +61,8 @@ export function AnalyticsSummaryCard({
             <CardTitle className="text-base">Portfolio Analytics</CardTitle>
           </div>
           <CardDescription>
-            Cookie-free, privacy-friendly traffic counts (hostname-only
-            referrers, zero IPs or personal data).
+            Simple, privacy-friendly visit and click counts—no cookies or
+            personal visitor tracking.
           </CardDescription>
         </div>
 
@@ -99,7 +99,7 @@ export function AnalyticsSummaryCard({
         <div className="space-y-2 border-t pt-4">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Globe className="size-3.5" />
-            <span>Top Referrer Hosts</span>
+            <span>Top Traffic Sources</span>
           </div>
 
           {summary.topReferrers.length > 0 ? (
@@ -121,7 +121,7 @@ export function AnalyticsSummaryCard({
           ) : (
             <p className="text-xs text-muted-foreground">
               {isPublished
-                ? 'No external referrers recorded yet. Direct visits and self-navigation do not create referrer entries.'
+                ? "No external traffic sources yet. Direct visits won't show up here."
                 : 'Publish your portfolio to start recording page views and link clicks.'}
             </p>
           )}

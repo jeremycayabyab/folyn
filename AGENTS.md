@@ -26,6 +26,7 @@ Engineering rules and guardrails for AI coding agents and contributors working i
 6. **Data vs. Presentation Separation:** All themes (`Minimal`, `Bento`, etc.) render purely from the canonical `PortfolioViewModel` via `src/components/themes/ThemeRenderer.tsx`. Theme components MUST NEVER import Drizzle, Supabase, or Server Actions.
 7. **Input & URL Safety:** Validate every Server Action and API route payload with Zod (`no any`). Sanitize all user-supplied links to allow only `https://`, `http://`, and `mailto:` (block `javascript:` and `data:` schemes).
 8. **Pooler & Environment Discipline:** Use `DATABASE_URL` (Supabase Transaction Pooler, port `6543`, `prepare: false`) for runtime queries and `DIRECT_DATABASE_URL` (Session Pooler, port `5432`) for Drizzle migrations. Never commit `.env.local`.
+9. **User-Friendly Copy Only:** All user-facing UI text (headings, descriptions, helper copy, labels, placeholders, buttons, empty states, and error messages) MUST be written in plain, natural language for everyday users. NEVER expose internal implementation terms, stack names, or developer jargon in the UI (e.g., no `portfolio-assets`, `RLS`, `PostgreSQL`, `Supabase`, `Drizzle`, `PortfolioViewModel`, `tenant`, `slug`, `MIME types`, CSS variable names, or internal file paths).
 
 ## 4. Verification Commands (Active Starting Phase 1)
 Run these checks before marking a milestone complete:
