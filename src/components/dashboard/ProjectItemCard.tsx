@@ -72,6 +72,8 @@ export function ProjectItemCard({
               <img
                 src={project.imageUrl}
                 alt={`${project.title} thumbnail`}
+                loading="lazy"
+                decoding="async"
                 className="size-full object-cover"
               />
             </div>

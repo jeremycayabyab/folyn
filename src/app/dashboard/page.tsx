@@ -13,32 +13,14 @@ import {
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
 import { getTenantAnalyticsSummary } from '@/server/repositories/analytics.repo';
-import { listCertificationsByTenant } from '@/server/repositories/certifications.repo';
-import { listEducationsByTenant } from '@/server/repositories/educations.repo';
-import { listExperiencesByTenant } from '@/server/repositories/experiences.repo';
-import { listProjectsByTenant } from '@/server/repositories/projects.repo';
-import { listSkillsByTenant } from '@/server/repositories/skills.repo';
-import { listSocialLinksByTenant } from '@/server/repositories/social-links.repo';
+import { getTenantOverviewCounts } from '@/server/repositories/tenants.repo';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
   const { tenant } = await requireOwnedTenant({ nextPath: '/dashboard' });
-  const [
-    projectList,
-    experienceList,
-    educationList,
-    certificationList,
-    skillList,
-    socialLinkList,
-    analyticsSummary,
-  ] = await Promise.all([
-    listProjectsByTenant(tenant.id),
-    listExperiencesByTenant(tenant.id),
-    listEducationsByTenant(tenant.id),
-    listCertificationsByTenant(tenant.id),
-    listSkillsByTenant(tenant.id),
-    listSocialLinksByTenant(tenant.id),
+  const [sectionCounts, analyticsSummary] = await Promise.all([
+    getTenantOverviewCounts(tenant.id),
     getTenantAnalyticsSummary(tenant.id),
   ]);
   const portfolioPath = getPublicPortfolioPath(tenant.username);
@@ -62,7 +44,7 @@ export default async function DashboardPage() {
     },
     {
       label: 'At least 1 project added',
-      done: projectList.length > 0,
+      done: sectionCounts.projects > 0,
     },
     {
       label: 'Portfolio published',
@@ -104,34 +86,38 @@ export default async function DashboardPage() {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Projects</span>
-              <span className="font-mono font-medium">{projectList.length}</span>
+              <span className="font-mono font-medium">
+                {sectionCounts.projects}
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Experiences</span>
               <span className="font-mono font-medium">
-                {experienceList.length}
+                {sectionCounts.experiences}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Education</span>
               <span className="font-mono font-medium">
-                {educationList.length}
+                {sectionCounts.educations}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Certifications</span>
               <span className="font-mono font-medium">
-                {certificationList.length}
+                {sectionCounts.certifications}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Skills</span>
-              <span className="font-mono font-medium">{skillList.length}</span>
+              <span className="font-mono font-medium">
+                {sectionCounts.skills}
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Social Links</span>
               <span className="font-mono font-medium">
-                {socialLinkList.length}
+                {sectionCounts.socialLinks}
               </span>
             </div>
             <div className="flex items-center justify-between">

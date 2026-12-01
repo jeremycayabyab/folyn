@@ -157,6 +157,8 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                                 <img
                                   src={project.imageUrl}
                                   alt={`${project.title} preview`}
+                                  loading="lazy"
+                                  decoding="async"
                                   className="size-full object-cover"
                                 />
                               </div>

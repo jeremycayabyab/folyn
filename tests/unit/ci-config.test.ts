@@ -5,12 +5,14 @@ import { describe, expect, it } from 'vitest';
 const ROOT_DIR = path.resolve(__dirname, '../..');
 
 describe('CI & Vercel cron configuration', () => {
-  it('configures Vercel Hobby cron to hit /api/health every 4 days', () => {
+  it('configures Vercel Hobby cron and pins functions to sin1 (Singapore)', () => {
     const raw = readFileSync(path.join(ROOT_DIR, 'vercel.json'), 'utf8');
     const parsed = JSON.parse(raw) as {
+      regions?: string[];
       crons?: Array<{ path?: string; schedule?: string }>;
     };
 
+    expect(parsed.regions).toEqual(['sin1']);
     expect(parsed.crons).toEqual([
       {
         path: '/api/health',

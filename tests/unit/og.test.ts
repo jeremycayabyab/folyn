@@ -125,6 +125,7 @@ describe('u/[username]/opengraph-image', () => {
     });
 
     expect(response.status).toBe(404);
+    expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
   it('returns a PNG image response for a published portfolio', async () => {
@@ -144,5 +145,6 @@ describe('u/[username]/opengraph-image', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toMatch(/^image\/png/);
+    expect(response.headers.get('cache-control')).toContain('s-maxage=300');
   });
 });

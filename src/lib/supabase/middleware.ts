@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getSupabasePublicEnv } from '@/lib/env';
+import { resolveVerifiedSessionUser } from '@/lib/supabase/session-user';
 
 /**
  * Refreshes the Supabase auth session on incoming requests and syncs cookies.
@@ -31,9 +32,7 @@ export async function updateSupabaseSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await resolveVerifiedSessionUser(supabase);
 
   return { supabase, response, user };
 }

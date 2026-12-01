@@ -56,6 +56,7 @@ import {
 } from '@/server/repositories/social-links.repo';
 import {
   findTenantByUserId,
+  getTenantOverviewCounts,
   setTenantPublishState,
   updateTenantAccentColor,
   updateTenantAvatarUrl,
@@ -489,5 +490,47 @@ describe('Tenant isolation — analytics', () => {
     const summaryB = await getTenantAnalyticsSummary(tenantB.id, 30, db);
     expect(summaryB.pageViews).toBe(1);
     expect(summaryB.topReferrers).toEqual([{ host: 'evil.example', count: 1 }]);
+  });
+
+  it('returns accurate tenant-isolated overview counts in a single query', async () => {
+    const db = getTestDb();
+    const p1 = await createProject(tenantA.id, PROJECT_INPUT, db);
+    const p2 = await createProject(
+      tenantA.id,
+      { ...PROJECT_INPUT, title: 'Second' },
+      db,
+    );
+    await createExperience(tenantA.id, EXPERIENCE_INPUT, db);
+    await createEducation(tenantA.id, EDUCATION_INPUT, db);
+    await createCertification(tenantA.id, CERTIFICATION_INPUT, db);
+    await createSkill(tenantA.id, { name: 'Rust', category: 'Languages' }, db);
+    await createSocialLink(
+      tenantA.id,
+      { platform: 'github', label: 'GitHub', url: 'https://github.com/alice' },
+      db,
+    );
+
+    // Reordering Tenant A's two projects preserves order integrity while skipping unchanged rows
+    expect(await reorderProject(tenantA.id, p2.id, 'up', db)).toBe(true);
+    const reordered = await listProjectsByTenant(tenantA.id, db);
+    expect(reordered.map((row) => row.id)).toEqual([p2.id, p1.id]);
+
+    expect(await getTenantOverviewCounts(tenantA.id, db)).toEqual({
+      projects: 2,
+      experiences: 1,
+      educations: 1,
+      certifications: 1,
+      skills: 1,
+      socialLinks: 1,
+    });
+
+    expect(await getTenantOverviewCounts(tenantB.id, db)).toEqual({
+      projects: 0,
+      experiences: 0,
+      educations: 0,
+      certifications: 0,
+      skills: 0,
+      socialLinks: 0,
+    });
   });
 });

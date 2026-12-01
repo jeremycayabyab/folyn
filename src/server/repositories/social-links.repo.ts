@@ -112,7 +112,7 @@ export async function reorderSocialLink(
   await db.transaction(async (tx) => {
     for (let i = 0; i < reordered.length; i += 1) {
       const item = reordered[i];
-      if (!item) continue;
+      if (!item || item.sortOrder === i) continue;
 
       await tx
         .update(socialLinks)

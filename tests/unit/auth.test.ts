@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   isAuthPath,
   isProtectedPath,
   sanitizeNextPath,
 } from '@/lib/auth/redirect';
+import { resolveVerifiedSessionUser } from '@/lib/supabase/session-user';
 import { loginSchema, signupSchema } from '@/lib/validation/auth';
 
 describe('Auth redirect & path helpers', () => {
@@ -76,5 +77,87 @@ describe('Auth validation schemas', () => {
         password: 'strong-password-123',
       }).success,
     ).toBe(true);
+  });
+});
+
+describe('resolveVerifiedSessionUser()', () => {
+  it('uses verified JWT claims via getClaims() without calling getUser()', async () => {
+    const getClaims = vi.fn().mockResolvedValue({
+      data: {
+        claims: {
+          sub: 'user-123',
+          email: 'ada@example.com',
+          aud: 'authenticated',
+          role: 'authenticated',
+          user_metadata: { full_name: 'Ada Lovelace', user_name: 'adalovelace' },
+          app_metadata: { provider: 'github' },
+        },
+      },
+      error: null,
+    });
+    const getUser = vi.fn();
+
+    const user = await resolveVerifiedSessionUser({
+      auth: { getClaims, getUser },
+    });
+
+    expect(getClaims).toHaveBeenCalledTimes(1);
+    expect(getUser).not.toHaveBeenCalled();
+    expect(user).toMatchObject({
+      id: 'user-123',
+      email: 'ada@example.com',
+      aud: 'authenticated',
+      role: 'authenticated',
+      user_metadata: { full_name: 'Ada Lovelace', user_name: 'adalovelace' },
+      app_metadata: { provider: 'github' },
+    });
+  });
+
+  it('returns null when getClaims() returns an error or missing subject', async () => {
+    const errorResult = await resolveVerifiedSessionUser({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: null,
+          error: new Error('Invalid JWT'),
+        }),
+        getUser: vi.fn(),
+      },
+    });
+    expect(errorResult).toBeNull();
+
+    const emptyResult = await resolveVerifiedSessionUser({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: { claims: {} },
+          error: null,
+        }),
+        getUser: vi.fn(),
+      },
+    });
+    expect(emptyResult).toBeNull();
+  });
+
+  it('falls back to getUser() when getClaims() is unavailable', async () => {
+    const getUser = vi.fn().mockResolvedValue({
+      data: {
+        user: {
+          id: 'legacy-user-1',
+          email: 'legacy@example.com',
+          aud: 'authenticated',
+          app_metadata: {},
+          user_metadata: {},
+          created_at: '',
+        },
+      },
+      error: null,
+    });
+
+    const user = await resolveVerifiedSessionUser({
+      auth: { getUser },
+    });
+
+    expect(getUser).toHaveBeenCalledTimes(1);
+    expect(user?.id).toBe('legacy-user-1');
+    expect(user?.email).toBe('legacy@example.com');
   });
 });

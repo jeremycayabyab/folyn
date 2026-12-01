@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { getDb, type Database } from '@/db';
 import {
   analyticsEvents,
@@ -60,28 +60,17 @@ export async function getTenantAnalyticsSummary(
 ): Promise<TenantAnalyticsSummary> {
   const cutoffDate = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
   const countExpr = sql<number>`count(*)::int`;
+  const recentCountExpr = sql<number>`count(*) filter (where ${analyticsEvents.createdAt} >= ${cutoffDate})::int`;
 
-  const [allTimeRows, recentRows, referrerRows] = await Promise.all([
+  const [eventRows, referrerRows] = await Promise.all([
     db
       .select({
         eventType: analyticsEvents.eventType,
         count: countExpr,
+        recentCount: recentCountExpr,
       })
       .from(analyticsEvents)
       .where(eq(analyticsEvents.tenantId, tenantId))
-      .groupBy(analyticsEvents.eventType),
-    db
-      .select({
-        eventType: analyticsEvents.eventType,
-        count: countExpr,
-      })
-      .from(analyticsEvents)
-      .where(
-        and(
-          eq(analyticsEvents.tenantId, tenantId),
-          gte(analyticsEvents.createdAt, cutoffDate),
-        ),
-      )
       .groupBy(analyticsEvents.eventType),
     db
       .select({
@@ -105,24 +94,20 @@ export async function getTenantAnalyticsSummary(
   let projectClicks = 0;
   let socialClicks = 0;
   let resumeClicks = 0;
-
-  for (const row of allTimeRows) {
-    const count = Number(row.count) || 0;
-    if (row.eventType === 'page_view') pageViews += count;
-    else if (row.eventType === 'project_click') projectClicks += count;
-    else if (row.eventType === 'social_click') socialClicks += count;
-    else if (row.eventType === 'resume_click') resumeClicks += count;
-  }
-
   let recentPageViews = 0;
   let recentClicks = 0;
 
-  for (const row of recentRows) {
+  for (const row of eventRows) {
     const count = Number(row.count) || 0;
+    const recentCount = Number(row.recentCount) || 0;
     if (row.eventType === 'page_view') {
-      recentPageViews += count;
+      pageViews += count;
+      recentPageViews += recentCount;
     } else {
-      recentClicks += count;
+      recentClicks += recentCount;
+      if (row.eventType === 'project_click') projectClicks += count;
+      else if (row.eventType === 'social_click') socialClicks += count;
+      else if (row.eventType === 'resume_click') resumeClicks += count;
     }
   }
 

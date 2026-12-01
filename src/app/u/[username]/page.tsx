@@ -12,7 +12,12 @@ import {
 } from '@/lib/portfolio/queries';
 import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
+
+// Returning an empty array enables on-demand ISR without requiring DB access at build time.
+export function generateStaticParams(): Array<{ username: string }> {
+  return [];
+}
 
 interface PublicPortfolioPageProps {
   params: Promise<{ username: string }>;

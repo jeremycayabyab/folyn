@@ -19,7 +19,10 @@ export default async function Image({ params }: OpenGraphImageProps) {
   const card = await getPublishedOgSummaryByUsername(username);
 
   if (!card) {
-    return new Response('Portfolio not found', { status: 404 });
+    return new Response('Portfolio not found', {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   }
 
   return new ImageResponse(
@@ -228,6 +231,9 @@ export default async function Image({ params }: OpenGraphImageProps) {
     ),
     {
       ...size,
+      headers: {
+        'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600',
+      },
     },
   );
 }

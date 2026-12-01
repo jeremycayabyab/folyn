@@ -211,7 +211,7 @@ export async function reorderProject(
   await db.transaction(async (tx) => {
     for (let i = 0; i < ordered.length; i += 1) {
       const item = ordered[i];
-      if (!item) continue;
+      if (!item || item.sortOrder === i) continue;
 
       await tx
         .update(projects)

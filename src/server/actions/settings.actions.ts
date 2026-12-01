@@ -16,11 +16,13 @@ import {
 } from '@/server/repositories/tenants.repo';
 
 function revalidateSettingsPaths(username: string): void {
+  const publicPath = getPublicPortfolioPath(username);
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/profile');
   revalidatePath('/dashboard/settings');
   revalidatePath('/dashboard/preview');
-  revalidatePath(getPublicPortfolioPath(username));
+  revalidatePath(publicPath);
+  revalidatePath(`${publicPath}/opengraph-image`);
 }
 
 export async function updateAccentColorAction(

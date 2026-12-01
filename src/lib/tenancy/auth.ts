@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import type { TenantRow } from '@/db/schema';
 import { sanitizeNextPath } from '@/lib/auth/redirect';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { resolveVerifiedSessionUser } from '@/lib/supabase/session-user';
 import { findTenantByUserId } from '@/server/repositories/tenants.repo';
 
 export interface OwnedTenantContext {
@@ -13,11 +14,7 @@ export interface OwnedTenantContext {
 
 const getCachedSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  return user;
+  return resolveVerifiedSessionUser(supabase);
 });
 
 const getCachedTenantByUserId = cache(

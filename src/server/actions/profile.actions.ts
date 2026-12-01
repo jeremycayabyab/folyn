@@ -29,10 +29,12 @@ import {
 } from '@/server/repositories/tenants.repo';
 
 function revalidateTenantPaths(username: string): void {
+  const publicPath = getPublicPortfolioPath(username);
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/profile');
   revalidatePath('/dashboard/preview');
-  revalidatePath(getPublicPortfolioPath(username));
+  revalidatePath(publicPath);
+  revalidatePath(`${publicPath}/opengraph-image`);
 }
 
 function getFormString(formData: FormData, key: string): string {

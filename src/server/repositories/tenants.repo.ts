@@ -1,6 +1,12 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { getDb, type Database } from '@/db';
 import {
+  certifications,
+  educations,
+  experiences,
+  projects,
+  skills,
+  socialLinks,
   tenants,
   type AvailabilityStatus,
   type SectionConfig,
@@ -8,6 +14,15 @@ import {
   type ThemeKey,
 } from '@/db/schema';
 import { normalizeUsernameSlug } from '@/lib/tenancy/reserved-slugs';
+
+export interface TenantOverviewCounts {
+  projects: number;
+  experiences: number;
+  educations: number;
+  certifications: number;
+  skills: number;
+  socialLinks: number;
+}
 
 export interface CreateTenantInput {
   userId: string;
@@ -261,4 +276,35 @@ export async function updateTenantSectionConfig(
     .returning();
 
   return updated ?? null;
+}
+
+/**
+ * Fetches all 6 portfolio section item counts for a tenant in a single SQL query
+ * instead of loading full rows from each table.
+ */
+export async function getTenantOverviewCounts(
+  tenantId: string,
+  db: Database = getDb(),
+): Promise<TenantOverviewCounts> {
+  const [row] = await db
+    .select({
+      projects: sql<number>`(select count(*)::int from ${projects} where ${projects.tenantId} = ${tenantId})`,
+      experiences: sql<number>`(select count(*)::int from ${experiences} where ${experiences.tenantId} = ${tenantId})`,
+      educations: sql<number>`(select count(*)::int from ${educations} where ${educations.tenantId} = ${tenantId})`,
+      certifications: sql<number>`(select count(*)::int from ${certifications} where ${certifications.tenantId} = ${tenantId})`,
+      skills: sql<number>`(select count(*)::int from ${skills} where ${skills.tenantId} = ${tenantId})`,
+      socialLinks: sql<number>`(select count(*)::int from ${socialLinks} where ${socialLinks.tenantId} = ${tenantId})`,
+    })
+    .from(tenants)
+    .where(eq(tenants.id, tenantId))
+    .limit(1);
+
+  return {
+    projects: Number(row?.projects ?? 0),
+    experiences: Number(row?.experiences ?? 0),
+    educations: Number(row?.educations ?? 0),
+    certifications: Number(row?.certifications ?? 0),
+    skills: Number(row?.skills ?? 0),
+    socialLinks: Number(row?.socialLinks ?? 0),
+  };
 }
