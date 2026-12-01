@@ -288,12 +288,12 @@ export async function getTenantOverviewCounts(
 ): Promise<TenantOverviewCounts> {
   const [row] = await db
     .select({
-      projects: sql<number>`(select count(*)::int from ${projects} where ${projects.tenantId} = ${tenantId})`,
-      experiences: sql<number>`(select count(*)::int from ${experiences} where ${experiences.tenantId} = ${tenantId})`,
-      educations: sql<number>`(select count(*)::int from ${educations} where ${educations.tenantId} = ${tenantId})`,
-      certifications: sql<number>`(select count(*)::int from ${certifications} where ${certifications.tenantId} = ${tenantId})`,
-      skills: sql<number>`(select count(*)::int from ${skills} where ${skills.tenantId} = ${tenantId})`,
-      socialLinks: sql<number>`(select count(*)::int from ${socialLinks} where ${socialLinks.tenantId} = ${tenantId})`,
+      projects: sql<number>`(select count(*)::int from ${projects} where ${projects.tenantId} = ${tenantId}::uuid)`,
+      experiences: sql<number>`(select count(*)::int from ${experiences} where ${experiences.tenantId} = ${tenantId}::uuid)`,
+      educations: sql<number>`(select count(*)::int from ${educations} where ${educations.tenantId} = ${tenantId}::uuid)`,
+      certifications: sql<number>`(select count(*)::int from ${certifications} where ${certifications.tenantId} = ${tenantId}::uuid)`,
+      skills: sql<number>`(select count(*)::int from ${skills} where ${skills.tenantId} = ${tenantId}::uuid)`,
+      socialLinks: sql<number>`(select count(*)::int from ${socialLinks} where ${socialLinks.tenantId} = ${tenantId}::uuid)`,
     })
     .from(tenants)
     .where(eq(tenants.id, tenantId))

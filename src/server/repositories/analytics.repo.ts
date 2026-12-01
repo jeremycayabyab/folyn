@@ -58,9 +58,11 @@ export async function getTenantAnalyticsSummary(
   windowDays = 30,
   db: Database = getDb(),
 ): Promise<TenantAnalyticsSummary> {
-  const cutoffDate = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
+  const cutoffIso = new Date(
+    Date.now() - windowDays * 24 * 60 * 60 * 1000,
+  ).toISOString();
   const countExpr = sql<number>`count(*)::int`;
-  const recentCountExpr = sql<number>`count(*) filter (where ${analyticsEvents.createdAt} >= ${cutoffDate})::int`;
+  const recentCountExpr = sql<number>`count(*) filter (where ${analyticsEvents.createdAt} >= ${cutoffIso}::timestamptz)::int`;
 
   const [eventRows, referrerRows] = await Promise.all([
     db
