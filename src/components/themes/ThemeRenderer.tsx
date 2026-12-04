@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { BentoTheme } from '@/components/themes/bento/BentoTheme';
 import { MinimalTheme } from '@/components/themes/minimal/MinimalTheme';
+import { SplitTheme } from '@/components/themes/split/SplitTheme';
 import { TerminalTheme } from '@/components/themes/terminal/TerminalTheme';
 import type { PortfolioViewModel } from '@/lib/portfolio/view-model';
 
@@ -23,6 +24,8 @@ export function ThemeRenderer({ portfolio }: ThemeRendererProps) {
         <BentoTheme portfolio={portfolio} />
       ) : portfolio.themeKey === 'terminal' ? (
         <TerminalTheme portfolio={portfolio} />
+      ) : portfolio.themeKey === 'split' ? (
+        <SplitTheme portfolio={portfolio} />
       ) : (
         <MinimalTheme portfolio={portfolio} />
       )}

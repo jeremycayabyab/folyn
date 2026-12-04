@@ -34,7 +34,7 @@ const FEATURES = [
   {
     title: 'Switchable Themes',
     description:
-      'Switch between Minimal, Bento, and Terminal layouts anytime while keeping all of your content intact.',
+      'Switch between Minimal, Bento, Terminal, and Split layouts anytime while keeping all of your content intact.',
     icon: Layers,
   },
 ] as const;

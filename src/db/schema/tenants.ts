@@ -9,7 +9,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 
-export type ThemeKey = 'minimal' | 'bento' | 'terminal';
+export type ThemeKey = 'minimal' | 'bento' | 'terminal' | 'split';
 
 export type AvailabilityStatus =
   | 'open_to_work'

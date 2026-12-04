@@ -113,6 +113,17 @@ describe('OG text helpers & buildOgCardData', () => {
     });
 
     expect(terminalCard.themeLabel).toBe('Terminal');
+
+    const splitCard = buildOgCardData({
+      username: 'jeremy',
+      displayName: 'Jeremy Cayabyab',
+      headline: 'Staff Frontend Engineer',
+      location: 'San Francisco, CA',
+      accentColor: '#3b82f6',
+      themeKey: 'split',
+    });
+
+    expect(splitCard.themeLabel).toBe('Split');
   });
 });
 

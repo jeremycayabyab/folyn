@@ -205,16 +205,19 @@ describe('PortfolioViewModel mapper & helpers', () => {
 
     expect(resolveThemeKey('bento')).toBe('bento');
     expect(resolveThemeKey('terminal')).toBe('terminal');
+    expect(resolveThemeKey('split')).toBe('split');
     expect(resolveThemeKey('unknown')).toBe('minimal');
 
     expect(getThemeName('minimal')).toBe('Minimal');
     expect(getThemeName('bento')).toBe('Bento');
     expect(getThemeName('terminal')).toBe('Terminal');
+    expect(getThemeName('split')).toBe('Split');
 
     expect(THEME_DEFINITIONS.map((theme) => theme.key)).toEqual([
       'minimal',
       'bento',
       'terminal',
+      'split',
     ]);
     expect(THEME_DEFINITIONS.every((theme) => theme.available)).toBe(true);
     expect(updateThemeSchema.safeParse({ themeKey: 'minimal' }).success).toBe(
@@ -224,6 +227,9 @@ describe('PortfolioViewModel mapper & helpers', () => {
       true,
     );
     expect(updateThemeSchema.safeParse({ themeKey: 'terminal' }).success).toBe(
+      true,
+    );
+    expect(updateThemeSchema.safeParse({ themeKey: 'split' }).success).toBe(
       true,
     );
     expect(updateThemeSchema.safeParse({ themeKey: 'neon' }).success).toBe(

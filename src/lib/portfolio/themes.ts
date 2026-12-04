@@ -4,6 +4,7 @@ export const THEME_KEYS = [
   'minimal',
   'bento',
   'terminal',
+  'split',
 ] as const satisfies readonly ThemeKey[];
 
 export interface ThemeDefinition {
@@ -35,10 +36,22 @@ export const THEME_DEFINITIONS: readonly ThemeDefinition[] = [
       'Monospace developer CLI layout with command-style section headers and crisp contrast.',
     available: true,
   },
+  {
+    key: 'split',
+    name: 'Split',
+    description:
+      'Sticky profile sidebar paired with a scrollable narrative stream and section jump links.',
+    available: true,
+  },
 ] as const;
 
 export function isValidThemeKey(value: string): value is ThemeKey {
-  return value === 'minimal' || value === 'bento' || value === 'terminal';
+  return (
+    value === 'minimal' ||
+    value === 'bento' ||
+    value === 'terminal' ||
+    value === 'split'
+  );
 }
 
 export function resolveThemeKey(

@@ -67,7 +67,7 @@ export function ThemeSwitcherCard({ initialThemeKey }: ThemeSwitcherCardProps) {
           </div>
         ) : null}
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {THEME_DEFINITIONS.map((theme) => {
             const isSelected = activeTheme === theme.key;
 
@@ -101,7 +101,7 @@ export function ThemeSwitcherCard({ initialThemeKey }: ThemeSwitcherCardProps) {
                         <div className="h-6 rounded border bg-muted/40" />
                         <div className="col-span-2 h-6 rounded border bg-muted/40" />
                       </div>
-                    ) : (
+                    ) : theme.key === 'terminal' ? (
                       <div className="overflow-hidden rounded border bg-muted/20">
                         <div className="flex items-center gap-1 border-b bg-muted/60 px-2 py-1">
                           <span className="size-1.5 rounded-full bg-foreground/25" />
@@ -112,6 +112,20 @@ export function ThemeSwitcherCard({ initialThemeKey }: ThemeSwitcherCardProps) {
                           <div className="h-2 w-16 rounded bg-foreground/25" />
                           <div className="h-5 w-full rounded border bg-background/80" />
                           <div className="h-5 w-full rounded border bg-background/80" />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-[2fr_3fr] gap-2">
+                        <div className="space-y-1.5 rounded border bg-muted/40 p-1.5">
+                          <div className="size-4 rounded-full bg-foreground/20" />
+                          <div className="h-2 w-10 rounded bg-foreground/20" />
+                          <div className="h-1.5 w-8 rounded bg-muted-foreground/30" />
+                          <div className="h-1.5 w-9 rounded bg-muted-foreground/20" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="h-6 w-full rounded border bg-muted/40" />
+                          <div className="h-6 w-full rounded border bg-muted/40" />
+                          <div className="h-5 w-full rounded border bg-muted/40" />
                         </div>
                       </div>
                     )}
