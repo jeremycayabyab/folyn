@@ -30,6 +30,57 @@ export function formatMonthYear(isoDate: string): string {
   return isoDate;
 }
 
+/**
+ * Formats an experience/education date range cleanly without trailing dashes
+ * when `isCurrent` is false and `endDate` is omitted.
+ */
+export function formatDateRange(
+  startDate: string,
+  endDate: string | null,
+  isCurrent: boolean,
+  separator = '—',
+): string {
+  const start = formatMonthYear(startDate);
+  if (isCurrent) {
+    return `${start} ${separator} Present`;
+  }
+  if (endDate && endDate.trim().length > 0) {
+    return `${start} ${separator} ${formatMonthYear(endDate)}`;
+  }
+  return start;
+}
+
+/**
+ * Derives 1–2 uppercase alphanumeric initials safely from displayName or username,
+ * avoiding empty badges or split emoji surrogate pairs.
+ */
+export function getInitials(displayName: string, username: string): string {
+  const words = displayName
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.replace(/[^a-zA-Z0-9]/g, ''))
+    .filter(Boolean);
+
+  if (words.length >= 2) {
+    const first = words[0]?.[0] ?? '';
+    const second = words[1]?.[0] ?? '';
+    const pair = `${first}${second}`.toUpperCase();
+    if (pair.length === 2) {
+      return pair;
+    }
+  }
+
+  if (words.length === 1 && words[0]) {
+    const single = words[0].slice(0, 2).toUpperCase();
+    if (single.length > 0) {
+      return single;
+    }
+  }
+
+  const cleanUsername = username.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  return cleanUsername.slice(0, 2) || 'FL';
+}
+
 export function groupSkillsByCategory(
   skills: PortfolioViewModel['skills'],
 ): Array<[string, PortfolioViewModel['skills']]> {

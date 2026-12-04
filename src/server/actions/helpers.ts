@@ -1,6 +1,9 @@
 import { revalidatePath } from 'next/cache';
 import type { z } from 'zod';
-import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
+import {
+  getPublicPortfolioPath,
+  getPublicResumePath,
+} from '@/lib/tenancy/resolver';
 
 export function getFormString(formData: FormData, key: string): string {
   const raw = formData.get(key);
@@ -31,5 +34,7 @@ export function revalidateSectionPaths(
   revalidatePath('/dashboard');
   revalidatePath(dashboardRoute);
   revalidatePath('/dashboard/preview');
+  revalidatePath('/dashboard/preview/resume');
   revalidatePath(getPublicPortfolioPath(username));
+  revalidatePath(getPublicResumePath(username));
 }

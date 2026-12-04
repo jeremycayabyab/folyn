@@ -17,8 +17,8 @@ export default async function DashboardLayout({
   const { user, tenant } = await requireOwnedTenant({ nextPath: '/dashboard' });
 
   return (
-    <div className="min-h-screen bg-muted/20">
-      <header className="border-b bg-background">
+    <div className="min-h-screen bg-muted/20 print:min-h-0 print:bg-white">
+      <header className="border-b bg-background print:hidden">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link
             href="/dashboard"
@@ -45,14 +45,18 @@ export default async function DashboardLayout({
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
-        <PublishStatusBanner
-          username={tenant.username}
-          initialPublished={tenant.isPublished}
-        />
+      <div className="mx-auto max-w-6xl space-y-6 px-6 py-8 print:max-w-none print:space-y-0 print:p-0">
+        <div className="print:hidden">
+          <PublishStatusBanner
+            username={tenant.username}
+            initialPublished={tenant.isPublished}
+          />
+        </div>
 
-        <div className="flex flex-col gap-8 md:flex-row">
-          <DashboardSidebar />
+        <div className="flex flex-col gap-8 md:flex-row print:block">
+          <div className="print:hidden">
+            <DashboardSidebar />
+          </div>
           <main className="min-w-0 flex-1">{children}</main>
         </div>
       </div>

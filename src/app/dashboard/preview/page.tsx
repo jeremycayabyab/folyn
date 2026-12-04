@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ExternalLink, Eye } from 'lucide-react';
+import { ExternalLink, Eye, FileText } from 'lucide-react';
 import { ThemeRenderer } from '@/components/themes/ThemeRenderer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,12 @@ export default async function DashboardPreviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/dashboard/preview/resume">
+              <FileText className="size-3.5" />
+              Printable resume
+            </Link>
+          </Button>
           <Button variant="outline" size="sm" asChild>
             <Link href="/dashboard/profile">Edit profile</Link>
           </Button>

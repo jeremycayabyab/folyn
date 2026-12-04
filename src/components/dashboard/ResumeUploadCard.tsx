@@ -1,11 +1,13 @@
 'use client';
 
 import { useActionState, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   ExternalLink,
   FileText,
   Link2,
   Loader2,
+  Printer,
   Save,
   Trash2,
   Upload,
@@ -94,12 +96,21 @@ export function ResumeUploadCard({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Resume / CV</CardTitle>
-        <CardDescription>
-          Upload a PDF resume (up to 2 MB) or link to an external resume.
-          Switching automatically replaces your previous one.
-        </CardDescription>
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1">
+          <CardTitle className="text-base">Resume / CV</CardTitle>
+          <CardDescription>
+            Upload a PDF resume (up to 2 MB) or link to an external resume. You
+            also get an auto-generated printable resume built from your
+            portfolio.
+          </CardDescription>
+        </div>
+        <Button variant="outline" size="sm" asChild className="shrink-0">
+          <Link href="/dashboard/preview/resume">
+            <Printer className="size-3.5" />
+            Printable resume
+          </Link>
+        </Button>
       </CardHeader>
 
       <CardContent className="space-y-4">

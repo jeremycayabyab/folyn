@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import {
+  Award,
   Briefcase,
   ExternalLink,
   FileText,
   FolderGit2,
+  GraduationCap,
   Mail,
   MapPin,
   Sparkles,
@@ -12,7 +14,9 @@ import {
 import { Badge } from '@/components/ui/badge';
 import {
   formatAvailabilityLabel,
+  formatDateRange,
   formatMonthYear,
+  getInitials,
   getVisibleSections,
   groupSkillsByCategory,
 } from '@/components/themes/format';
@@ -33,15 +37,50 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
     socialLinks,
   } = portfolio;
 
-  const initials = profile.displayName.trim().slice(0, 2).toUpperCase();
+  const initials = getInitials(profile.displayName, portfolio.username);
   const groupedSkills = groupSkillsByCategory(skills);
   const visibleSections = getVisibleSections(portfolio);
+  const visibleKeys = new Set(visibleSections.map((s) => s.key));
+
+  const glanceStats = [
+    visibleKeys.has('projects')
+      ? { label: 'Projects', count: projects.length, icon: FolderGit2 }
+      : null,
+    visibleKeys.has('experiences')
+      ? { label: 'Roles', count: experiences.length, icon: Briefcase }
+      : null,
+    visibleKeys.has('skills')
+      ? { label: 'Skills', count: skills.length, icon: Sparkles }
+      : null,
+    visibleKeys.has('educations')
+      ? { label: 'Education', count: educations.length, icon: GraduationCap }
+      : null,
+    visibleKeys.has('certifications')
+      ? { label: 'Certifications', count: certifications.length, icon: Award }
+      : null,
+  ]
+    .filter(
+      (
+        item,
+      ): item is {
+        label: string;
+        count: number;
+        icon: typeof FolderGit2;
+      } => item !== null && item.count > 0,
+    )
+    .slice(0, 3);
+
+  const hasGlanceStats = glanceStats.length > 0;
 
   return (
     <div className="min-h-screen bg-muted/30 text-foreground">
       <div className="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-12">
         <header className="grid gap-4 md:grid-cols-12">
-          <div className="relative overflow-hidden rounded-2xl border bg-card p-6 shadow-xs md:col-span-8 sm:p-8">
+          <div
+            className={`relative overflow-hidden rounded-2xl border bg-card p-6 shadow-xs sm:p-8 ${
+              hasGlanceStats ? 'md:col-span-8' : 'md:col-span-12'
+            }`}
+          >
             <div
               className="absolute inset-x-0 top-0 h-1"
               style={{ backgroundColor: 'var(--portfolio-accent)' }}
@@ -140,48 +179,46 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
             ) : null}
           </div>
 
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border bg-card p-6 shadow-xs md:col-span-4">
-            <div className="space-y-1">
-              <p className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                At a Glance
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Snapshot of published work and skills.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 md:grid-cols-1">
-              <div className="flex items-center justify-between rounded-xl border bg-muted/40 px-3.5 py-2.5">
-                <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <FolderGit2 className="size-3.5" />
-                  Projects
-                </span>
-                <span className="font-mono text-sm font-semibold">
-                  {projects.length}
-                </span>
+          {hasGlanceStats ? (
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border bg-card p-6 shadow-xs md:col-span-4">
+              <div className="space-y-1">
+                <p className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                  At a Glance
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Snapshot of published work and skills.
+                </p>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border bg-muted/40 px-3.5 py-2.5">
-                <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Briefcase className="size-3.5" />
-                  Roles
-                </span>
-                <span className="font-mono text-sm font-semibold">
-                  {experiences.length}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl border bg-muted/40 px-3.5 py-2.5">
-                <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Sparkles className="size-3.5" />
-                  Skills
-                </span>
-                <span className="font-mono text-sm font-semibold">
-                  {skills.length}
-                </span>
+              <div
+                className={`grid gap-2 md:grid-cols-1 ${
+                  glanceStats.length === 1
+                    ? 'grid-cols-1'
+                    : glanceStats.length === 2
+                      ? 'grid-cols-2'
+                      : 'grid-cols-3'
+                }`}
+              >
+                {glanceStats.map((stat) => {
+                  const Icon = stat.icon;
+                  return (
+                    <div
+                      key={stat.label}
+                      className="flex items-center justify-between rounded-xl border bg-muted/40 px-3.5 py-2.5"
+                    >
+                      <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Icon className="size-3.5 shrink-0" />
+                        <span className="truncate">{stat.label}</span>
+                      </span>
+                      <span className="font-mono text-sm font-semibold">
+                        {stat.count}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          </div>
+          ) : null}
         </header>
 
         {visibleSections.length === 0 ? (
@@ -197,7 +234,13 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                     <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       Projects
                     </h2>
-                    <div className="grid gap-4 md:grid-cols-2">
+                    <div
+                      className={
+                        projects.length === 1
+                          ? 'grid gap-4'
+                          : 'grid gap-4 md:grid-cols-2'
+                      }
+                    >
                       {projects.map((project) => (
                         <article
                           key={project.id}
@@ -264,53 +307,57 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                             </div>
                           </div>
 
-                          <div className="space-y-3">
-                            {project.tags.length > 0 ? (
-                              <div className="flex flex-wrap gap-1.5">
-                                {project.tags.map((tag) => (
-                                  <Badge
-                                    key={tag}
-                                    variant="outline"
-                                    className="font-mono text-[11px]"
-                                  >
-                                    {tag}
-                                  </Badge>
-                                ))}
-                              </div>
-                            ) : null}
+                          {project.tags.length > 0 ||
+                          project.liveUrl ||
+                          project.repoUrl ? (
+                            <div className="space-y-3">
+                              {project.tags.length > 0 ? (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {project.tags.map((tag) => (
+                                    <Badge
+                                      key={tag}
+                                      variant="outline"
+                                      className="font-mono text-[11px]"
+                                    >
+                                      {tag}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              ) : null}
 
-                            {project.liveUrl || project.repoUrl ? (
-                              <div className="flex flex-wrap items-center gap-4 text-sm">
-                                {project.liveUrl ? (
-                                  <a
-                                    href={project.liveUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    data-analytics-event="project_click"
-                                    data-analytics-target-id={project.id}
-                                    className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
-                                    style={{ color: 'var(--portfolio-accent)' }}
-                                  >
-                                    Live site
-                                    <ExternalLink className="size-3.5" />
-                                  </a>
-                                ) : null}
-                                {project.repoUrl ? (
-                                  <a
-                                    href={project.repoUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    data-analytics-event="project_click"
-                                    data-analytics-target-id={project.id}
-                                    className="inline-flex items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                                  >
-                                    Source code
-                                    <ExternalLink className="size-3.5" />
-                                  </a>
-                                ) : null}
-                              </div>
-                            ) : null}
-                          </div>
+                              {project.liveUrl || project.repoUrl ? (
+                                <div className="flex flex-wrap items-center gap-4 text-sm">
+                                  {project.liveUrl ? (
+                                    <a
+                                      href={project.liveUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      data-analytics-event="project_click"
+                                      data-analytics-target-id={project.id}
+                                      className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
+                                      style={{ color: 'var(--portfolio-accent)' }}
+                                    >
+                                      Live site
+                                      <ExternalLink className="size-3.5" />
+                                    </a>
+                                  ) : null}
+                                  {project.repoUrl ? (
+                                    <a
+                                      href={project.repoUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      data-analytics-event="project_click"
+                                      data-analytics-target-id={project.id}
+                                      className="inline-flex items-center gap-1 text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                                    >
+                                      Source code
+                                      <ExternalLink className="size-3.5" />
+                                    </a>
+                                  ) : null}
+                                </div>
+                              ) : null}
+                            </div>
+                          ) : null}
                         </article>
                       ))}
                     </div>
@@ -324,7 +371,13 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                     <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       Experience
                     </h2>
-                    <div className="grid gap-4 md:grid-cols-2">
+                    <div
+                      className={
+                        experiences.length === 1
+                          ? 'grid gap-4'
+                          : 'grid gap-4 md:grid-cols-2'
+                      }
+                    >
                       {experiences.map((exp) => (
                         <article
                           key={exp.id}
@@ -336,12 +389,11 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                                 variant="secondary"
                                 className="font-mono text-[11px]"
                               >
-                                {formatMonthYear(exp.startDate)} —{' '}
-                                {exp.isCurrent
-                                  ? 'Present'
-                                  : exp.endDate
-                                    ? formatMonthYear(exp.endDate)
-                                    : ''}
+                                {formatDateRange(
+                                  exp.startDate,
+                                  exp.endDate,
+                                  exp.isCurrent,
+                                )}
                               </Badge>
                               {exp.location ? (
                                 <span className="text-xs text-muted-foreground">
@@ -400,7 +452,13 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                     <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       Education
                     </h2>
-                    <div className="grid gap-4 md:grid-cols-2">
+                    <div
+                      className={
+                        educations.length === 1
+                          ? 'grid gap-4'
+                          : 'grid gap-4 md:grid-cols-2'
+                      }
+                    >
                       {educations.map((edu) => (
                         <article
                           key={edu.id}
@@ -412,12 +470,11 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                                 variant="secondary"
                                 className="font-mono text-[11px]"
                               >
-                                {formatMonthYear(edu.startDate)} —{' '}
-                                {edu.isCurrent
-                                  ? 'Present'
-                                  : edu.endDate
-                                    ? formatMonthYear(edu.endDate)
-                                    : ''}
+                                {formatDateRange(
+                                  edu.startDate,
+                                  edu.endDate,
+                                  edu.isCurrent,
+                                )}
                               </Badge>
                               {edu.gpaOrHonors ? (
                                 <Badge
@@ -477,7 +534,13 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                     <h2 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       Certifications
                     </h2>
-                    <div className="grid gap-4 md:grid-cols-2">
+                    <div
+                      className={
+                        certifications.length === 1
+                          ? 'grid gap-4'
+                          : 'grid gap-4 md:grid-cols-2'
+                      }
+                    >
                       {certifications.map((cert) => (
                         <article
                           key={cert.id}

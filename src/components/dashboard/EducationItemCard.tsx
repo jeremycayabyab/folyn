@@ -5,6 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import type { EducationRow } from '@/db/schema';
 import { EducationForm } from '@/components/dashboard/EducationForm';
 import { SectionItemControls } from '@/components/dashboard/SectionItemControls';
+import { formatDateRange } from '@/components/themes/format';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -90,8 +91,11 @@ export function EducationItemCard({
           </div>
 
           <p className="font-mono text-xs text-muted-foreground">
-            {education.startDate} —{' '}
-            {education.isCurrent ? 'Present' : education.endDate ?? ''}
+            {formatDateRange(
+              education.startDate,
+              education.endDate,
+              education.isCurrent,
+            )}
             {education.location ? ` · ${education.location}` : ''}
           </p>
 

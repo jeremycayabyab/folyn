@@ -9,7 +9,9 @@ import {
 import { Badge } from '@/components/ui/badge';
 import {
   formatAvailabilityLabel,
+  formatDateRange,
   formatMonthYear,
+  getInitials,
   getVisibleSections,
   groupSkillsByCategory,
 } from '@/components/themes/format';
@@ -30,7 +32,7 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
     socialLinks,
   } = portfolio;
 
-  const initials = profile.displayName.trim().slice(0, 2).toUpperCase();
+  const initials = getInitials(profile.displayName, portfolio.username);
   const groupedSkills = groupSkillsByCategory(skills);
   const visibleSections = getVisibleSections(portfolio);
 
@@ -276,12 +278,11 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                               )}
                             </h3>
                             <span className="font-mono text-xs text-muted-foreground">
-                              {formatMonthYear(exp.startDate)} —{' '}
-                              {exp.isCurrent
-                                ? 'Present'
-                                : exp.endDate
-                                  ? formatMonthYear(exp.endDate)
-                                  : ''}
+                              {formatDateRange(
+                                exp.startDate,
+                                exp.endDate,
+                                exp.isCurrent,
+                              )}
                             </span>
                           </div>
                           {exp.location ? (
@@ -344,12 +345,11 @@ export function MinimalTheme({ portfolio }: MinimalThemeProps) {
                               )}
                             </h3>
                             <span className="font-mono text-xs text-muted-foreground">
-                              {formatMonthYear(edu.startDate)} —{' '}
-                              {edu.isCurrent
-                                ? 'Present'
-                                : edu.endDate
-                                  ? formatMonthYear(edu.endDate)
-                                  : ''}
+                              {formatDateRange(
+                                edu.startDate,
+                                edu.endDate,
+                                edu.isCurrent,
+                              )}
                             </span>
                           </div>
                           {edu.location || edu.gpaOrHonors ? (

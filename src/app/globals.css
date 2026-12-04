@@ -88,3 +88,18 @@
     @apply bg-background text-foreground;
   }
 }
+
+@page {
+  size: auto;
+  margin: 0.5in;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #18181b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

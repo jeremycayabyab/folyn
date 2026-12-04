@@ -11,7 +11,9 @@ import {
 import { Badge } from '@/components/ui/badge';
 import {
   formatAvailabilityLabel,
+  formatDateRange,
   formatMonthYear,
+  getInitials,
   getVisibleSections,
   groupSkillsByCategory,
 } from '@/components/themes/format';
@@ -48,7 +50,7 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
     socialLinks,
   } = portfolio;
 
-  const initials = profile.displayName.trim().slice(0, 2).toUpperCase();
+  const initials = getInitials(profile.displayName, portfolio.username);
   const groupedSkills = groupSkillsByCategory(skills);
   const visibleSections = getVisibleSections(portfolio);
 
@@ -63,6 +65,10 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
     portfolio.sectionOrder.some(
       (section) => section.key === 'social_links' && section.visible,
     );
+
+  const hasSidebarActions = Boolean(
+    profile.resumeUrl || profile.contactEmail || showQuickSocialLinks,
+  );
 
   return (
     <div id="top" className="min-h-screen bg-background text-foreground">
@@ -144,7 +150,13 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
               <SplitSectionNav items={navItems} variant="desktop" />
             </div>
 
-            <div className="mt-6 space-y-4 lg:mt-8">
+            <div
+              className={
+                hasSidebarActions
+                  ? 'mt-6 space-y-4 lg:mt-8'
+                  : 'hidden lg:mt-8 lg:block'
+              }
+            >
               {profile.resumeUrl || profile.contactEmail ? (
                 <div className="flex flex-wrap items-center gap-2.5">
                   {profile.resumeUrl ? (
@@ -396,12 +408,11 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
                                 </h3>
 
                                 <span className="font-mono text-xs text-muted-foreground">
-                                  {formatMonthYear(exp.startDate)} —{' '}
-                                  {exp.isCurrent
-                                    ? 'Present'
-                                    : exp.endDate
-                                      ? formatMonthYear(exp.endDate)
-                                      : ''}
+                                  {formatDateRange(
+                                    exp.startDate,
+                                    exp.endDate,
+                                    exp.isCurrent,
+                                  )}
                                 </span>
                               </div>
 
@@ -480,12 +491,11 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
                                 </h3>
 
                                 <span className="font-mono text-xs text-muted-foreground">
-                                  {formatMonthYear(edu.startDate)} —{' '}
-                                  {edu.isCurrent
-                                    ? 'Present'
-                                    : edu.endDate
-                                      ? formatMonthYear(edu.endDate)
-                                      : ''}
+                                  {formatDateRange(
+                                    edu.startDate,
+                                    edu.endDate,
+                                    edu.isCurrent,
+                                  )}
                                 </span>
                               </div>
 
@@ -525,7 +535,13 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
                           Certifications
                         </h2>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div
+                          className={
+                            certifications.length === 1
+                              ? 'grid gap-4'
+                              : 'grid gap-4 sm:grid-cols-2'
+                          }
+                        >
                           {certifications.map((cert) => (
                             <article
                               key={cert.id}
@@ -579,7 +595,13 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
                           Skills
                         </h2>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div
+                          className={
+                            groupedSkills.length === 1
+                              ? 'grid gap-4'
+                              : 'grid gap-4 sm:grid-cols-2'
+                          }
+                        >
                           {groupedSkills.map(([category, items]) => (
                             <div
                               key={category}
@@ -617,7 +639,13 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
                           Connect
                         </h2>
 
-                        <div className="grid gap-3 sm:grid-cols-2">
+                        <div
+                          className={
+                            socialLinks.length === 1
+                              ? 'grid gap-3'
+                              : 'grid gap-3 sm:grid-cols-2'
+                          }
+                        >
                           {socialLinks.map((link) => {
                             const isMailto = link.url.startsWith('mailto:');
                             return (

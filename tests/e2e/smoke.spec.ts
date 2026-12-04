@@ -106,11 +106,19 @@ test.describe('Core smoke tests (no external credentials required)', () => {
     const reservedOgRes = await request.get('/u/admin/opengraph-image');
     expect(reservedOgRes.status()).toBe(404);
 
+    const reservedResumeRes = await request.get('/u/admin/resume');
+    expect(reservedResumeRes.status()).toBe(404);
+
     if (healthJson.database === 'connected') {
       const unknownOgRes = await request.get(
         '/u/nonexistent-e2e-handle-99999/opengraph-image',
       );
       expect(unknownOgRes.status()).toBe(404);
+
+      const unknownResumeRes = await request.get(
+        '/u/nonexistent-e2e-handle-99999/resume',
+      );
+      expect(unknownResumeRes.status()).toBe(404);
     }
   });
 

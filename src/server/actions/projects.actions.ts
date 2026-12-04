@@ -6,7 +6,10 @@ import {
   uploadOwnedAsset,
 } from '@/lib/supabase/storage';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
-import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
+import {
+  getPublicPortfolioPath,
+  getPublicResumePath,
+} from '@/lib/tenancy/resolver';
 import {
   projectFormSchema,
   projectIdSchema,
@@ -28,7 +31,9 @@ function revalidateProjectPaths(username: string): void {
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/projects');
   revalidatePath('/dashboard/preview');
+  revalidatePath('/dashboard/preview/resume');
   revalidatePath(getPublicPortfolioPath(username));
+  revalidatePath(getPublicResumePath(username));
 }
 
 function getFormString(formData: FormData, key: string): string {

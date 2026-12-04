@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Loader2, Trash2, Upload } from 'lucide-react';
+import { getInitials } from '@/components/themes/format';
 import { Button } from '@/components/ui/button';
 import { SubmitButton } from '@/components/ui/submit-button';
 import {
@@ -39,10 +40,7 @@ export function AvatarUploadCard({
     INITIAL_STATE,
   );
 
-  const initials = (displayName || username)
-    .trim()
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = getInitials(displayName, username);
 
   const errorMessage = clientError ?? state.error;
 

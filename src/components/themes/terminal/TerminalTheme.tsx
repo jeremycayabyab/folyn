@@ -10,7 +10,9 @@ import {
 import { Badge } from '@/components/ui/badge';
 import {
   formatAvailabilityLabel,
+  formatDateRange,
   formatMonthYear,
+  getInitials,
   getVisibleSections,
   groupSkillsByCategory,
 } from '@/components/themes/format';
@@ -31,7 +33,7 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
     socialLinks,
   } = portfolio;
 
-  const initials = profile.displayName.trim().slice(0, 2).toUpperCase();
+  const initials = getInitials(profile.displayName, portfolio.username);
   const groupedSkills = groupSkillsByCategory(skills);
   const visibleSections = getVisibleSections(portfolio);
 
@@ -326,12 +328,11 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
                                   )}
                                 </h3>
                                 <span className="font-mono text-xs text-muted-foreground">
-                                  {formatMonthYear(exp.startDate)} —{' '}
-                                  {exp.isCurrent
-                                    ? 'Present'
-                                    : exp.endDate
-                                      ? formatMonthYear(exp.endDate)
-                                      : ''}
+                                  {formatDateRange(
+                                    exp.startDate,
+                                    exp.endDate,
+                                    exp.isCurrent,
+                                  )}
                                 </span>
                               </div>
 
@@ -410,12 +411,11 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
                                   )}
                                 </h3>
                                 <span className="font-mono text-xs text-muted-foreground">
-                                  {formatMonthYear(edu.startDate)} —{' '}
-                                  {edu.isCurrent
-                                    ? 'Present'
-                                    : edu.endDate
-                                      ? formatMonthYear(edu.endDate)
-                                      : ''}
+                                  {formatDateRange(
+                                    edu.startDate,
+                                    edu.endDate,
+                                    edu.isCurrent,
+                                  )}
                                 </span>
                               </div>
 
@@ -457,7 +457,13 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
                           $ ls -la ./certifications
                         </h2>
 
-                        <div className="grid gap-3 sm:grid-cols-2">
+                        <div
+                          className={
+                            certifications.length === 1
+                              ? 'grid gap-3'
+                              : 'grid gap-3 sm:grid-cols-2'
+                          }
+                        >
                           {certifications.map((cert) => (
                             <article
                               key={cert.id}
@@ -510,7 +516,13 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
                           $ cat ./skills.json
                         </h2>
 
-                        <div className="grid gap-3 sm:grid-cols-2">
+                        <div
+                          className={
+                            groupedSkills.length === 1
+                              ? 'grid gap-3'
+                              : 'grid gap-3 sm:grid-cols-2'
+                          }
+                        >
                           {groupedSkills.map(([category, items]) => (
                             <div
                               key={category}
@@ -547,7 +559,13 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
                           $ ./connect.sh
                         </h2>
 
-                        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                        <div
+                          className={
+                            socialLinks.length === 1
+                              ? 'grid gap-2.5'
+                              : 'grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3'
+                          }
+                        >
                           {socialLinks.map((link) => {
                             const isMailto = link.url.startsWith('mailto:');
                             return (

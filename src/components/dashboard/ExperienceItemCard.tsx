@@ -5,6 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import type { ExperienceRow } from '@/db/schema';
 import { ExperienceForm } from '@/components/dashboard/ExperienceForm';
 import { SectionItemControls } from '@/components/dashboard/SectionItemControls';
+import { formatDateRange } from '@/components/themes/format';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -78,8 +79,11 @@ export function ExperienceItemCard({
           </div>
 
           <p className="font-mono text-xs text-muted-foreground">
-            {experience.startDate} —{' '}
-            {experience.isCurrent ? 'Present' : experience.endDate ?? ''}
+            {formatDateRange(
+              experience.startDate,
+              experience.endDate,
+              experience.isCurrent,
+            )}
             {experience.location ? ` · ${experience.location}` : ''}
           </p>
 

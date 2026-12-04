@@ -8,7 +8,10 @@ import {
   uploadOwnedResume,
 } from '@/lib/supabase/storage';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
-import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
+import {
+  getPublicPortfolioPath,
+  getPublicResumePath,
+} from '@/lib/tenancy/resolver';
 import {
   togglePublishSchema,
   updateProfileSchema,
@@ -33,7 +36,9 @@ function revalidateTenantPaths(username: string): void {
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/profile');
   revalidatePath('/dashboard/preview');
+  revalidatePath('/dashboard/preview/resume');
   revalidatePath(publicPath);
+  revalidatePath(getPublicResumePath(username));
   revalidatePath(`${publicPath}/opengraph-image`);
 }
 

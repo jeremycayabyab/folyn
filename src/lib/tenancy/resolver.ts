@@ -30,3 +30,7 @@ export function resolveTenantFromPathParam(
 export function getPublicPortfolioPath(username: string): string {
   return `/u/${normalizeUsernameSlug(username)}`;
 }
+
+export function getPublicResumePath(username: string): string {
+  return `/u/${normalizeUsernameSlug(username)}/resume`;
+}

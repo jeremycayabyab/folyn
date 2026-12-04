@@ -2,7 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
-import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
+import {
+  getPublicPortfolioPath,
+  getPublicResumePath,
+} from '@/lib/tenancy/resolver';
 import {
   updateAccentColorSchema,
   updateSectionConfigSchema,
@@ -21,7 +24,9 @@ function revalidateSettingsPaths(username: string): void {
   revalidatePath('/dashboard/profile');
   revalidatePath('/dashboard/settings');
   revalidatePath('/dashboard/preview');
+  revalidatePath('/dashboard/preview/resume');
   revalidatePath(publicPath);
+  revalidatePath(getPublicResumePath(username));
   revalidatePath(`${publicPath}/opengraph-image`);
 }
 
