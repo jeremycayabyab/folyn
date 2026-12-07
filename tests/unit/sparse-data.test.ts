@@ -178,11 +178,23 @@ describe('sparse-data formatting and resilient rendering', () => {
 
       expect(html).toContain('MC');
       expect(html).toContain('Solo Project');
+      expect(html).toContain('/u/new-builder/resume');
       expect(html).toContain('Mar 2023');
       expect(html).toContain('Sep 2019');
       expect(html).not.toContain('Mar 2023 —');
       expect(html).not.toContain('Sep 2019 —');
     }
+
+    const draftSplitHtml = renderToStaticMarkup(
+      createElement(ThemeRenderer, {
+        portfolio: {
+          ...createSparseSingleItemPortfolio('split'),
+          isPublished: false,
+        },
+      }),
+    );
+    expect(draftSplitHtml).toContain('/dashboard/preview/resume');
+    expect(draftSplitHtml).not.toContain('/u/new-builder/resume');
 
     const resumeHtml = renderToStaticMarkup(
       createElement(PrintableResume, {

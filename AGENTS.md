@@ -19,7 +19,7 @@ Engineering rules and guardrails for AI coding agents and contributors working i
 
 ## 3. Non-Negotiable Architecture & Security Rules
 1. **Server-Derived Tenant Isolation:** Every dashboard read, write, and delete MUST call `requireOwnedTenant()` (`session.user.id === tenant.user_id`) on the server and pass the server-derived `tenantId` into `src/server/repositories/*`. NEVER trust a `tenantId` or `userId` sent from the client.
-2. **Defense-in-Depth RLS:** Drizzle connects over Postgres poolers and bypasses Supabase RLS by default, making `requireOwnedTenant()` the primary security boundary. Still enable Supabase RLS on all 6 tables and on the `portfolio-assets` Storage bucket (`{auth.uid()}/...` prefix). Do NOT require `SUPABASE_SERVICE_ROLE_KEY` for normal app flows.
+2. **Defense-in-Depth RLS:** Drizzle connects over Postgres poolers and bypasses Supabase RLS by default, making `requireOwnedTenant()` the primary security boundary. Still enable Supabase RLS on all 8 tables and on the `portfolio-assets` Storage bucket (`{auth.uid()}/...` prefix). Do NOT require `SUPABASE_SERVICE_ROLE_KEY` for normal app flows.
 3. **Draft Safety:** Public `/u/[username]` routes MUST query `is_published = true` only and call `notFound()` (404) for drafts or unknown slugs. Authenticated draft previews live exclusively at `/dashboard/preview`.
 4. **Reserved Slugs:** Validate all claimed usernames against the regex `^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])?$` (no consecutive `--`) and block system routes in `src/lib/tenancy/reserved-slugs.ts`.
 5. **Pluggable Tenancy:** Isolate all tenant lookup logic inside `src/lib/tenancy/resolver.ts` so future subdomain routing (`username.domain.com`) requires no changes to repositories, ViewModels, or themes.

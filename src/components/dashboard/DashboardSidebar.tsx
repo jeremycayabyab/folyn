@@ -34,23 +34,30 @@ export function DashboardSidebar() {
 
   return (
     <aside className="w-full shrink-0 md:w-56">
-      <nav aria-label="Dashboard navigation" className="space-y-1">
+      <nav
+        aria-label="Dashboard navigation"
+        className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:block md:space-y-1 md:overflow-visible md:pb-0"
+      >
         {ACTIVE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href;
+          const isActive =
+            pathname === item.href ||
+            (item.href !== '/dashboard' &&
+              pathname.startsWith(`${item.href}/`));
 
           return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                'flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors',
                 isActive
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
-              <Icon className="size-4" />
+              <Icon className="size-4 shrink-0" />
               <span>{item.label}</span>
             </Link>
           );

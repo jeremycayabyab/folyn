@@ -152,18 +152,29 @@ export async function uploadAvatarAction(
   return { success: 'Avatar updated.' };
 }
 
-export async function removeAvatarAction(): Promise<void> {
+export async function removeAvatarAction(): Promise<ProfileActionState> {
   const { user, tenant } = await requireOwnedTenant({
     nextPath: '/dashboard/profile',
   });
 
   const previousAvatarUrl = tenant.avatarUrl;
-  const updated = await updateTenantAvatarUrl(tenant.id, user.id, null);
-  if (updated && previousAvatarUrl) {
+  let updated;
+  try {
+    updated = await updateTenantAvatarUrl(tenant.id, user.id, null);
+  } catch {
+    return { error: 'Could not remove your avatar right now. Please try again.' };
+  }
+
+  if (!updated) {
+    return { error: 'Could not remove your avatar right now. Please try again.' };
+  }
+
+  if (previousAvatarUrl) {
     await deleteOwnedAssetByPublicUrl(user.id, previousAvatarUrl);
   }
 
   revalidateTenantPaths(tenant.username);
+  return { success: 'Avatar removed.' };
 }
 
 export async function uploadResumeAction(
@@ -255,18 +266,29 @@ export async function updateResumeUrlAction(
   return { success: 'Resume link saved.' };
 }
 
-export async function removeResumeAction(): Promise<void> {
+export async function removeResumeAction(): Promise<ResumeActionState> {
   const { user, tenant } = await requireOwnedTenant({
     nextPath: '/dashboard/profile',
   });
 
   const previousResumeUrl = tenant.resumeUrl;
-  const updated = await updateTenantResumeUrl(tenant.id, user.id, null);
-  if (updated && previousResumeUrl) {
+  let updated;
+  try {
+    updated = await updateTenantResumeUrl(tenant.id, user.id, null);
+  } catch {
+    return { error: 'Could not remove your resume right now. Please try again.' };
+  }
+
+  if (!updated) {
+    return { error: 'Could not remove your resume right now. Please try again.' };
+  }
+
+  if (previousResumeUrl) {
     await deleteOwnedAssetByPublicUrl(user.id, previousResumeUrl);
   }
 
   revalidateTenantPaths(tenant.username);
+  return { success: 'Resume removed.' };
 }
 
 export async function togglePublishAction(

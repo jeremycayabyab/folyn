@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ExternalLink, Palette } from 'lucide-react';
+import { ExternalLink, FileText, Palette } from 'lucide-react';
 import { SectionOrderCard } from '@/components/dashboard/SectionOrderCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { requireOwnedTenant } from '@/lib/tenancy/auth';
-import { getPublicPortfolioPath } from '@/lib/tenancy/resolver';
+import {
+  getPublicPortfolioPath,
+  getPublicResumePath,
+} from '@/lib/tenancy/resolver';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +24,7 @@ export default async function DashboardSettingsPage() {
   });
 
   const publicPath = getPublicPortfolioPath(tenant.username);
+  const publicResumePath = getPublicResumePath(tenant.username);
 
   return (
     <div className="space-y-6">
@@ -79,12 +83,24 @@ export default async function DashboardSettingsPage() {
             </Button>
 
             {tenant.isPublished ? (
-              <Button variant="outline" size="sm" asChild>
-                <Link href={publicPath} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-3.5" />
-                  View live portfolio
-                </Link>
-              </Button>
+              <>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={publicPath} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="size-3.5" />
+                    View live portfolio
+                  </Link>
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <Link
+                    href={publicResumePath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FileText className="size-3.5" />
+                    View live resume
+                  </Link>
+                </Button>
+              </>
             ) : null}
           </div>
         </CardContent>

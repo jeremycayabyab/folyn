@@ -130,5 +130,15 @@ describe('fetchPublicGitHubRepos', () => {
     ) as unknown as typeof fetch;
     const rateResult = await fetchPublicGitHubRepos('octocat', rateLimitFetch);
     expect(rateResult.ok).toBe(false);
+
+    const timeoutFetch = vi.fn(async () => {
+      const err = new Error('The operation timed out.');
+      err.name = 'TimeoutError';
+      throw err;
+    }) as unknown as typeof fetch;
+    expect(await fetchPublicGitHubRepos('octocat', timeoutFetch)).toEqual({
+      ok: false,
+      error: 'GitHub took too long to respond. Please try again in a moment.',
+    });
   });
 });

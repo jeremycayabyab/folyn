@@ -196,7 +196,10 @@ export async function uploadOwnedAsset(params: {
       };
     }
 
-    return { ok: false, error: error.message };
+    return {
+      ok: false,
+      error: 'Could not upload your image right now. Please try again.',
+    };
   }
 
   const { data } = supabase.storage
@@ -257,7 +260,10 @@ export async function uploadOwnedResume(params: {
       };
     }
 
-    return { ok: false, error: error.message };
+    return {
+      ok: false,
+      error: 'Could not upload your PDF resume right now. Please try again.',
+    };
   }
 
   const { data } = supabase.storage

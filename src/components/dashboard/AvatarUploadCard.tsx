@@ -35,14 +35,28 @@ export function AvatarUploadCard({
   username,
 }: AvatarUploadCardProps) {
   const [clientError, setClientError] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [state, formAction, isPending] = useActionState(
     uploadAvatarAction,
     INITIAL_STATE,
   );
+  const [removeState, removeAction, isRemoving] = useActionState<
+    ProfileActionState,
+    FormData
+  >(async () => {
+    const result = await removeAvatarAction();
+    if (result.success) {
+      setConfirmRemove(false);
+    }
+    return result;
+  }, INITIAL_STATE);
 
   const initials = getInitials(displayName, username);
 
-  const errorMessage = clientError ?? state.error;
+  const errorMessage = clientError ?? removeState.error ?? state.error;
+  const successMessage = !clientError
+    ? (removeState.success ?? state.success)
+    : undefined;
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -84,12 +98,12 @@ export function AvatarUploadCard({
           </div>
         ) : null}
 
-        {!clientError && state.success ? (
+        {successMessage ? (
           <div
             role="status"
             className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-foreground"
           >
-            {state.success}
+            {successMessage}
           </div>
         ) : null}
 
@@ -143,16 +157,40 @@ export function AvatarUploadCard({
             </form>
 
             {avatarUrl ? (
-              <form action={removeAvatarAction}>
-                <SubmitButton
+              confirmRemove ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <form action={removeAction}>
+                    <SubmitButton
+                      variant="destructive"
+                      size="sm"
+                      pendingText="Removing..."
+                      disabled={isRemoving}
+                    >
+                      Confirm remove
+                    </SubmitButton>
+                  </form>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setConfirmRemove(false)}
+                    disabled={isRemoving}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="button"
                   variant="ghost"
                   size="sm"
-                  pendingText="Removing..."
+                  onClick={() => setConfirmRemove(true)}
+                  disabled={isPending}
                 >
                   <Trash2 className="size-3.5" />
                   Remove avatar
-                </SubmitButton>
-              </form>
+                </Button>
+              )
             ) : null}
           </div>
         </div>

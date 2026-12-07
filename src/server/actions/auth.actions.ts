@@ -10,6 +10,32 @@ import {
   type AuthActionState,
 } from '@/lib/validation/auth';
 
+function toFriendlyAuthError(
+  rawMessage: string | undefined,
+  fallback: string,
+): string {
+  const lower = (rawMessage ?? '').toLowerCase();
+  if (lower.includes('invalid login credentials')) {
+    return 'Incorrect email or password. Please try again.';
+  }
+  if (lower.includes('email not confirmed')) {
+    return 'Please confirm your email address using the link we sent to your inbox before signing in.';
+  }
+  if (
+    lower.includes('already registered') ||
+    lower.includes('already been registered')
+  ) {
+    return 'An account with this email already exists. Try signing in instead.';
+  }
+  if (lower.includes('rate limit') || lower.includes('too many requests')) {
+    return 'Too many attempts right now. Please wait a moment and try again.';
+  }
+  if (lower.includes('password') && lower.includes('weak')) {
+    return 'Please choose a stronger password with at least 8 characters.';
+  }
+  return fallback;
+}
+
 export async function signInWithEmailAction(
   _prevState: AuthActionState,
   formData: FormData,
@@ -38,7 +64,12 @@ export async function signInWithEmailAction(
   });
 
   if (error) {
-    return { error: error.message };
+    return {
+      error: toFriendlyAuthError(
+        error.message,
+        'Could not sign you in right now. Please check your details and try again.',
+      ),
+    };
   }
 
   redirect(nextPath);
@@ -69,7 +100,12 @@ export async function signUpWithEmailAction(
   });
 
   if (error) {
-    return { error: error.message };
+    return {
+      error: toFriendlyAuthError(
+        error.message,
+        'Could not create your account right now. Please try again.',
+      ),
+    };
   }
 
   if (data.session) {
@@ -103,7 +139,6 @@ export async function signInWithGitHubAction(
   if (error || !data.url) {
     return {
       error:
-        error?.message ??
         'GitHub sign-in is temporarily unavailable. Please sign in with your email and password.',
     };
   }

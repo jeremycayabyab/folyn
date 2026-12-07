@@ -113,3 +113,25 @@ export function getVisibleSections(portfolio: PortfolioViewModel) {
     return false;
   });
 }
+
+export function hasPrintableResumeContent(
+  portfolio: PortfolioViewModel,
+): boolean {
+  if (portfolio.profile.bio.trim().length > 0) {
+    return true;
+  }
+
+  return getVisibleSections(portfolio).some(
+    (section) => section.key !== 'social_links',
+  );
+}
+
+/**
+ * Returns the printable resume path for a portfolio, routing unpublished
+ * draft previews to `/dashboard/preview/resume` so preview links never 404.
+ */
+export function getPrintableResumeHref(portfolio: PortfolioViewModel): string {
+  return portfolio.isPublished
+    ? `/u/${portfolio.username}/resume`
+    : '/dashboard/preview/resume';
+}

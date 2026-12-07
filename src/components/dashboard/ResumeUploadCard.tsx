@@ -49,6 +49,7 @@ export function ResumeUploadCard({
     resumeUrl && !isUploadedPdf ? 'link' : 'pdf',
   );
   const [clientError, setClientError] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const fileFormRef = useRef<HTMLFormElement>(null);
 
   const [uploadState, uploadAction, isUploadPending] = useActionState<
@@ -58,6 +59,7 @@ export function ResumeUploadCard({
     const result = await uploadResumeAction(prevState, formData);
     if (result.success) {
       fileFormRef.current?.reset();
+      setConfirmRemove(false);
     }
     return result;
   }, INITIAL_STATE);
@@ -67,11 +69,26 @@ export function ResumeUploadCard({
     INITIAL_STATE,
   );
 
+  const [removeState, removeAction, isRemoving] = useActionState<
+    ResumeActionState,
+    FormData
+  >(async () => {
+    const result = await removeResumeAction();
+    if (result.success) {
+      setConfirmRemove(false);
+    }
+    return result;
+  }, INITIAL_STATE);
+
   const activeState = mode === 'pdf' ? uploadState : linkState;
   const errorMessage =
-    (mode === 'pdf' ? clientError : null) ?? activeState.error;
+    (mode === 'pdf' ? clientError : null) ??
+    removeState.error ??
+    activeState.error;
   const successMessage =
-    mode === 'pdf' && clientError ? undefined : activeState.success;
+    mode === 'pdf' && clientError
+      ? undefined
+      : (removeState.success ?? activeState.success);
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -140,16 +157,40 @@ export function ResumeUploadCard({
                   Open
                 </a>
               </Button>
-              <form action={removeResumeAction}>
-                <SubmitButton
+              {confirmRemove ? (
+                <div className="flex items-center gap-1.5">
+                  <form action={removeAction}>
+                    <SubmitButton
+                      variant="destructive"
+                      size="sm"
+                      pendingText="Removing..."
+                      disabled={isRemoving}
+                    >
+                      Confirm
+                    </SubmitButton>
+                  </form>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setConfirmRemove(false)}
+                    disabled={isRemoving}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="button"
                   variant="ghost"
                   size="sm"
-                  pendingText="Removing..."
+                  onClick={() => setConfirmRemove(true)}
+                  disabled={isUploadPending || isLinkPending}
                 >
                   <Trash2 className="size-3.5" />
                   Remove
-                </SubmitButton>
-              </form>
+                </Button>
+              )}
             </div>
           </div>
         ) : null}

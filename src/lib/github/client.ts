@@ -82,11 +82,21 @@ export async function fetchPublicGitHubRepos(
         'User-Agent': 'Folyn-Portfolio-Engine',
       },
       cache: 'no-store',
+      signal:
+        typeof AbortSignal !== 'undefined' &&
+        typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(8000)
+          : undefined,
     });
-  } catch {
+  } catch (error) {
+    const isTimeout =
+      error instanceof Error &&
+      (error.name === 'TimeoutError' || error.name === 'AbortError');
     return {
       ok: false,
-      error: 'Could not reach GitHub. Please check your connection and retry.',
+      error: isTimeout
+        ? 'GitHub took too long to respond. Please try again in a moment.'
+        : 'Could not reach GitHub. Please check your connection and retry.',
     };
   }
 

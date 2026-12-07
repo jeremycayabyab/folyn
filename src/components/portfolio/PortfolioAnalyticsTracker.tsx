@@ -45,6 +45,37 @@ function isClickEventType(value: string | null): value is ClickEventType {
   );
 }
 
+export interface AnalyticsClickData {
+  eventType: ClickEventType;
+  targetId: string | null;
+  targetUrl: string | null;
+}
+
+export function extractAnalyticsClickData(
+  target: Element | null,
+): AnalyticsClickData | null {
+  const trigger = target?.closest('[data-analytics-event]');
+  if (!trigger) {
+    return null;
+  }
+
+  const eventType = trigger.getAttribute('data-analytics-event');
+  if (!isClickEventType(eventType)) {
+    return null;
+  }
+
+  const targetUrl =
+    trigger.tagName.toUpperCase() === 'A'
+      ? trigger.getAttribute('href') || null
+      : null;
+
+  return {
+    eventType,
+    targetId: trigger.getAttribute('data-analytics-target-id') || null,
+    targetUrl,
+  };
+}
+
 export function PortfolioAnalyticsTracker({
   username,
   children,
@@ -65,22 +96,16 @@ export function PortfolioAnalyticsTracker({
   }, [username]);
 
   function handleClickCapture(event: React.MouseEvent<HTMLDivElement>): void {
-    const target = event.target as Element | null;
-    const anchor = target?.closest('a[data-analytics-event]');
-    if (!anchor) {
-      return;
-    }
-
-    const eventType = anchor.getAttribute('data-analytics-event');
-    if (!isClickEventType(eventType)) {
+    const clickData = extractAnalyticsClickData(event.target as Element | null);
+    if (!clickData) {
       return;
     }
 
     sendAnalyticsBeacon({
       username,
-      eventType,
-      targetId: anchor.getAttribute('data-analytics-target-id') || null,
-      targetUrl: anchor.getAttribute('href') || null,
+      eventType: clickData.eventType,
+      targetId: clickData.targetId,
+      targetUrl: clickData.targetUrl,
     });
   }
 

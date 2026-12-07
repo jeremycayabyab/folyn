@@ -100,15 +100,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const tenant = await findPublishedTenantByUsername(resolved.username);
-  if (!tenant) {
-    return NextResponse.json(
-      { ok: false, error: 'Portfolio not found.' },
-      { status: 404, headers: NO_STORE_HEADERS },
-    );
-  }
-
-  if (!checkAnalyticsRateLimit(tenant.id)) {
+  if (!checkAnalyticsRateLimit(resolved.username)) {
     return NextResponse.json(
       { ok: false, error: 'Too many requests.' },
       {
@@ -118,6 +110,23 @@ export async function POST(request: Request): Promise<NextResponse> {
           'Retry-After': '60',
         },
       },
+    );
+  }
+
+  let tenant: Awaited<ReturnType<typeof findPublishedTenantByUsername>>;
+  try {
+    tenant = await findPublishedTenantByUsername(resolved.username);
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: 'Analytics service temporarily unavailable.' },
+      { status: 503, headers: NO_STORE_HEADERS },
+    );
+  }
+
+  if (!tenant) {
+    return NextResponse.json(
+      { ok: false, error: 'Portfolio not found.' },
+      { status: 404, headers: NO_STORE_HEADERS },
     );
   }
 
@@ -139,13 +148,20 @@ export async function POST(request: Request): Promise<NextResponse> {
   const normalizedTargetUrl =
     eventType === 'page_view' ? null : sanitizeAnalyticsTargetUrl(targetUrl);
 
-  await recordAnalyticsEvent({
-    tenantId: tenant.id,
-    eventType,
-    targetId: normalizedTargetId,
-    targetUrl: normalizedTargetUrl,
-    referrerHost,
-  });
+  try {
+    await recordAnalyticsEvent({
+      tenantId: tenant.id,
+      eventType,
+      targetId: normalizedTargetId,
+      targetUrl: normalizedTargetUrl,
+      referrerHost,
+    });
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: 'Analytics service temporarily unavailable.' },
+      { status: 503, headers: NO_STORE_HEADERS },
+    );
+  }
 
   return NextResponse.json(
     { ok: true },

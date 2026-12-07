@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/analytics/route';
+import { extractAnalyticsClickData } from '@/components/portfolio/PortfolioAnalyticsTracker';
 import {
   ANALYTICS_RATE_LIMIT_MAX_EVENTS,
   MAX_ANALYTICS_BODY_BYTES,
@@ -284,8 +285,72 @@ describe('POST /api/analytics', () => {
     const blockedRes = await POST(makeReq());
     expect(blockedRes.status).toBe(429);
     expect(blockedRes.headers.get('retry-after')).toBe('60');
+    expect(findPublishedTenantByUsername).toHaveBeenCalledTimes(
+      ANALYTICS_RATE_LIMIT_MAX_EVENTS,
+    );
     expect(recordAnalyticsEvent).toHaveBeenCalledTimes(
       ANALYTICS_RATE_LIMIT_MAX_EVENTS,
     );
+  });
+
+  it('returns 503 with no-store when database write fails', async () => {
+    const tenantId = '11111111-1111-4111-8111-111111111111';
+    vi.mocked(findPublishedTenantByUsername).mockResolvedValueOnce({
+      id: tenantId,
+      username: 'slimshady',
+    } as Awaited<ReturnType<typeof findPublishedTenantByUsername>>);
+    vi.mocked(recordAnalyticsEvent).mockRejectedValueOnce(
+      new Error('connection reset'),
+    );
+
+    const req = new Request('https://folyn.vercel.app/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'slimshady', eventType: 'page_view' }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(503);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+  });
+});
+
+describe('extractAnalyticsClickData', () => {
+  it('captures resume_click on button elements (such as PrintResumeButton) as well as anchor links', () => {
+    const mockButton = {
+      tagName: 'BUTTON',
+      getAttribute(name: string) {
+        if (name === 'data-analytics-event') return 'resume_click';
+        return null;
+      },
+      closest(selector: string) {
+        return selector === '[data-analytics-event]' ? mockButton : null;
+      },
+    } as unknown as Element;
+
+    expect(extractAnalyticsClickData(mockButton)).toEqual({
+      eventType: 'resume_click',
+      targetId: null,
+      targetUrl: null,
+    });
+
+    const mockAnchor = {
+      tagName: 'A',
+      getAttribute(name: string) {
+        if (name === 'data-analytics-event') return 'project_click';
+        if (name === 'data-analytics-target-id') return 'proj-1';
+        if (name === 'href') return 'https://example.com';
+        return null;
+      },
+      closest(selector: string) {
+        return selector === '[data-analytics-event]' ? mockAnchor : null;
+      },
+    } as unknown as Element;
+
+    expect(extractAnalyticsClickData(mockAnchor)).toEqual({
+      eventType: 'project_click',
+      targetId: 'proj-1',
+      targetUrl: 'https://example.com',
+    });
   });
 });

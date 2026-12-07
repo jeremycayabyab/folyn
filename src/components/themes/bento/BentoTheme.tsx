@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Mail,
   MapPin,
+  Printer,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -17,8 +18,10 @@ import {
   formatDateRange,
   formatMonthYear,
   getInitials,
+  getPrintableResumeHref,
   getVisibleSections,
   groupSkillsByCategory,
+  hasPrintableResumeContent,
 } from '@/components/themes/format';
 import type { PortfolioViewModel } from '@/lib/portfolio/view-model';
 
@@ -40,6 +43,8 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
   const initials = getInitials(profile.displayName, portfolio.username);
   const groupedSkills = groupSkillsByCategory(skills);
   const visibleSections = getVisibleSections(portfolio);
+  const showPrintableResume = hasPrintableResumeContent(portfolio);
+  const printableResumeHref = getPrintableResumeHref(portfolio);
   const visibleKeys = new Set(visibleSections.map((s) => s.key));
 
   const glanceStats = [
@@ -150,7 +155,7 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
               </p>
             ) : null}
 
-            {profile.resumeUrl || profile.contactEmail ? (
+            {profile.resumeUrl || showPrintableResume || profile.contactEmail ? (
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {profile.resumeUrl ? (
                   <a
@@ -164,6 +169,30 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                     <FileText className="size-4" />
                     Resume
                   </a>
+                ) : null}
+
+                {showPrintableResume ? (
+                  <Link
+                    href={printableResumeHref}
+                    data-analytics-event="resume_click"
+                    className={
+                      profile.resumeUrl
+                        ? 'inline-flex items-center gap-1.5 rounded-lg border bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted'
+                        : 'inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90'
+                    }
+                    style={
+                      profile.resumeUrl
+                        ? undefined
+                        : { backgroundColor: 'var(--portfolio-accent)' }
+                    }
+                  >
+                    {profile.resumeUrl ? (
+                      <Printer className="size-4" />
+                    ) : (
+                      <FileText className="size-4" />
+                    )}
+                    {profile.resumeUrl ? 'Printable resume' : 'Resume'}
+                  </Link>
                 ) : null}
 
                 {profile.contactEmail ? (
