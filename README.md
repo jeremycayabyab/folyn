@@ -1,72 +1,79 @@
-# Folyn — Multi-Tenant Portfolio & Resume Engine
+# Folyn
 
-A **$0/month**, strict-TypeScript **multi-tenant portfolio and resume platform** built for **developers and builders**: claim your `/u/[username]` handle, curate projects (with optional 1-click GitHub import), experience, skills, and social links in a private dashboard, preview drafts safely at `/dashboard/preview`, and publish cleanly across switchable themes.
+[![CI](https://github.com/jeremycayabyab/folyn/actions/workflows/ci.yml/badge.svg)](https://github.com/jeremycayabyab/folyn/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-folyn.vercel.app-2563eb)](https://folyn.vercel.app)
 
-Zero AI/LLM APIs. Zero paid infrastructure. Runs entirely on **Vercel Hobby + Supabase Free Tier + GitHub Actions**.
+**Build, preview, and publish your developer portfolio and printable resume in minutes.**
+
+Folyn is a multi-tenant portfolio and resume platform built for developers and builders. Claim your personal `/u/[username]` link, organize your work in a private dashboard, switch between 4 layouts anytime without re-entering content, and publish when you're ready—hosted entirely on **$0/month** free-tier infrastructure (Vercel Hobby + Supabase Free Tier + GitHub Actions) with zero AI/LLM API dependencies.
+
+**Live App:** https://folyn.vercel.app
 
 ---
 
 ## Features
 
-- **Multi-Tenant Routing & Reserved-Slug Protection:** Validates lowercase handles (`^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])?$`, no `--`), blocks system slugs (`/dashboard`, `/api`, `/login`, `/u`, etc.), and isolates slug lookups inside `src/lib/tenancy/resolver.ts` so future subdomain routing requires no theme or repository changes.
-- **Draft vs. Published Isolation:** Public `/u/[username]` and `/u/[username]/opengraph-image` strictly query `is_published = true` and return `404` for drafts or unknown handles. Private draft previews live exclusively at `/dashboard/preview`.
-- **Developer-First CMS (`/dashboard`):**
-  - Profile editor, avatar & project thumbnail uploads to Supabase Storage (`portfolio-assets`, 2 MB limit)
-  - Full CRUD + reordering for **Projects**, **Experiences**, **Skills**, and **Social Links**
-  - **GitHub Public Repository Importer** (`/dashboard/projects`) using unauthenticated GitHub REST API with duplicate prevention via `(tenant_id, github_repo_id)`
-  - **Section Visibility, Ordering & `--portfolio-accent` Hex Theming** (`/dashboard/settings` & `/dashboard/profile`)
-- **Pure Switchable Themes (`Minimal` & `Bento`):** Themes render purely from the canonical `PortfolioViewModel` via `ThemeRenderer.tsx` with zero Drizzle, Supabase, or Server Action imports.
-- **Dynamic OpenGraph Cards:** `next/og` renders crisp `1200x630` PNG cards on `/u/[username]/opengraph-image` using the owner's live display name, headline, accent color, and theme (404 on drafts).
-- **Cookie-Free, Privacy-Friendly Analytics:** `POST /api/analytics` validates events (`page_view`, `project_click`, `social_click`, `resume_click`), strips referrers to hostname-only, stores zero IPs/cookies/session IDs, and powers the owner-scoped summary card on `/dashboard`.
-
----
-
-## Architecture
-
-```mermaid
-flowchart TD
-  Visitor["Visitor Browser (/u/[username])"] --> Proxy["Next.js 16 Proxy (src/proxy.ts)"]
-  Owner["Portfolio Owner (/dashboard)"] --> Proxy
-
-  Proxy -->|Public published portfolio & OG| Queries["Portfolio Queries & ViewModel Mapper"]
-  Proxy -->|Session refresh & auth guard| AuthGuard["requireOwnedTenant() (session.user.id)"]
-
-  AuthGuard -->|Server-derived tenantId| Actions["Zod-Validated Server Actions"]
-  Actions --> Repos["Drizzle ORM Repositories (src/server/repositories/*)"]
-  Queries --> Repos
-
-  Repos -->|DATABASE_URL :6543 Transaction Pooler| Pg[("Supabase PostgreSQL + RLS")]
-  Storage["Owner Storage Upload"] --> Bucket[("Supabase Storage (portfolio-assets)")]
-
-  Queries -->|Canonical PortfolioViewModel| Renderer["ThemeRenderer.tsx (--portfolio-accent)"]
-  Renderer --> Minimal["MinimalTheme"]
-  Renderer --> Bento["BentoTheme"]
-  Queries --> OG["opengraph-image.tsx (next/og 1200x630)"]
-```
-
-### Security Invariants
-1. **Server-Derived Ownership:** Every dashboard read/write calls `requireOwnedTenant()` (`session.user.id === tenant.user_id`) and passes the server-derived `tenantId` to repositories — client `tenantId`/`userId` inputs are never trusted.
-2. **Defense-in-Depth RLS:** PostgreSQL Row Level Security is enabled on all 6 tables (`tenants`, `projects`, `experiences`, `skills`, `social_links`, `analytics_events`) and owner-prefixed on `portfolio-assets` (`{auth.uid()}/...`), without requiring `SUPABASE_SERVICE_ROLE_KEY`.
-3. **Strict Validation & Link Sanitization:** All Server Actions and API payloads use Zod (`no any`) and allow only `https://`, `http://`, and `mailto:` links (blocking `javascript:`, `data:`, etc.).
+- **Private Workspace & Safe Draft Previews:** Every portfolio starts private. Build and preview both your portfolio (`/dashboard/preview`) and printable resume (`/dashboard/preview/resume`) before publishing to `/u/[username]`.
+- **4 Switchable Themes + Custom Branding:** Switch seamlessly between **Minimal**, **Bento**, **Terminal**, and **Split** themes with light/dark/system mode, custom accent colors, and configurable section visibility and order.
+- **Complete Portfolio & Resume CMS:** Manage your profile, availability status, avatar, projects, experience (with highlight bullets), education, certifications, grouped skills, and social links with drag-free up/down reordering.
+- **1-Click GitHub Repo Import:** Fetch public repositories from any GitHub username and import them straight into your projects list with automatic duplicate detection.
+- **PDF & Auto-Generated Printable Resume:** Upload a PDF resume (or link an external one) *and* get a clean, ATS-friendly printable resume page at `/u/[username]/resume` built directly from your portfolio data.
+- **Dynamic Social Preview Cards:** Automatically generates `1200×630` OpenGraph preview cards (`/u/[username]/opengraph-image`) reflecting your live name, headline, accent color, and theme (returns `404` for private drafts).
+- **Privacy-Friendly Analytics:** Tracks page views, project/social/resume clicks, and top referrer hostnames without cookies, IPs, or personal visitor tracking.
 
 ---
 
 ## Tech Stack
 
-- **Framework:** Next.js `16.4.6` (App Router + React `19`) + strict TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`)
-- **UI & Styling:** Tailwind CSS v4 + shadcn/ui (`src/components/ui`) + `lucide-react`
-- **Backend Platform:** Supabase Free Tier (PostgreSQL, GitHub OAuth & Email Auth via `@supabase/ssr`, Storage bucket `portfolio-assets`)
-- **Data & Validation:** Drizzle ORM (`src/db`) + Zod (`src/lib/validation`)
-- **Testing & CI:** Vitest (`tests/unit` + in-memory PGlite Postgres `tests/integration`), Playwright (`tests/e2e`), GitHub Actions CI, and Vercel Cron (`/api/health`)
+- **Framework:** Next.js 16 (App Router) + React 19 + strict TypeScript
+- **Styling & UI:** Tailwind CSS v4 + shadcn/ui + `lucide-react`
+- **Database & ORM:** Supabase PostgreSQL + Drizzle ORM + Zod validation
+- **Auth & Storage:** Supabase Auth (GitHub OAuth & email/password) + Supabase Storage
+- **Testing & CI:** Vitest (unit + in-memory PGlite Postgres integration tests), Playwright E2E smoke tests, GitHub Actions CI, and Vercel Cron (`/api/health`)
 
 ---
 
-## Local Development Setup
+## Architecture & Engineering Highlights
+
+```mermaid
+flowchart TD
+  Visitor["Visitor (/u/[username], /resume, /opengraph-image)"] --> Proxy["Next.js 16 Proxy (src/proxy.ts)"]
+  Owner["Owner (/dashboard, /onboarding)"] --> Proxy
+
+  Proxy -->|Public published routes| Queries["Portfolio Queries & ViewModel Mapper"]
+  Proxy -->|Local JWT verify & route guard| AuthGuard["requireOwnedTenant()"]
+
+  AuthGuard -->|Server-derived tenantId| Actions["Zod-Validated Server Actions"]
+  Actions --> Repos["Drizzle ORM Repositories"]
+  Queries --> Repos
+
+  Repos -->|Transaction Pooler :6543| Pg[("Supabase PostgreSQL (8 Tables + RLS)")]
+  Actions --> Bucket[("Supabase Storage (portfolio-assets)")]
+
+  Queries -->|PortfolioViewModel| Renderer["ThemeRenderer.tsx"]
+  Renderer --> Themes["Minimal · Bento · Terminal · Split"]
+  Queries --> Resume["PrintableResume.tsx"]
+  Queries --> OG["opengraph-image.tsx (next/og)"]
+```
+
+### Security
+- **Server-Derived Tenant Isolation:** Every dashboard read and write calls `requireOwnedTenant()` on the server and scopes queries to the authenticated owner's `tenantId`—client-supplied IDs are never trusted.
+- **Defense-in-Depth RLS:** PostgreSQL Row Level Security is enabled across all 8 tables (`tenants`, `projects`, `experiences`, `educations`, `certifications`, `skills`, `social_links`, `analytics_events`) and owner-prefixed Storage paths (`{auth.uid()}/...`), without requiring a service-role key.
+- **Input & Upload Safety:** Every Server Action and API route validates input with Zod, restricts links to `https://`, `http://`, and `mailto:`, verifies uploaded images/PDFs via magic bytes, and cleans up orphaned Storage files on replace or delete.
+- **Draft & Response Hardening:** Public routes enforce `is_published = true` (`404` for drafts/reserved slugs), analytics endpoints enforce origin/payload/bot/rate-limit guards, and responses ship standard security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
+
+### Performance
+- **Edge Caching & Instant Updates:** Public `/u/[username]` and `/u/[username]/resume` pages use 60-second Edge ISR with instant on-demand `revalidatePath()` invalidation on edits or unpublish; published OpenGraph cards return CDN `Cache-Control` headers.
+- **Low-Latency Auth & Region Co-Location:** Vercel Functions are pinned to Singapore (`sin1`) to match Supabase `ap-southeast-1`, and session verification uses local asymmetric JWT checks (`auth.getClaims()` with automatic `getUser()` fallback).
+- **Lean Database Access:** Dashboard Overview consolidates section counts and analytics into 3 lightweight queries, and item reordering skips unchanged rows inside transactions.
+
+---
+
+## Local Development
 
 ### Prerequisites
-- Node.js `22+` (`24` recommended)
-- `pnpm` (`corepack enable` or `npm i -g pnpm`)
-- A free [Supabase](https://supabase.com) project (with migrations from `src/db/migrations/` and Storage bucket policies from `src/db/sql/storage-policies.sql` applied)
+- Node.js `22+` (`24` recommended) and `pnpm`
+- A free [Supabase](https://supabase.com) project (with SQL migrations from `src/db/migrations/` and Storage policies from `src/db/sql/storage-policies.sql` applied)
 
 ### 1. Clone & Install
 
@@ -79,7 +86,7 @@ pnpm exec playwright install chromium
 
 ### 2. Configure `.env.local`
 
-Copy `.env.example` to `.env.local` and fill in your values (never commit `.env.local`):
+Copy `.env.example` to `.env.local` (never commit `.env.local`):
 
 ```bash
 cp .env.example .env.local
@@ -87,28 +94,20 @@ cp .env.example .env.local
 
 | Variable | Visibility | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_APP_URL` | Public | Canonical app URL (`http://localhost:3000` locally, `https://<your-domain>` in prod) |
+| `NEXT_PUBLIC_APP_URL` | Public | Canonical app URL (`http://localhost:3000` locally, `https://folyn.vercel.app` in prod) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project URL (`https://<ref>.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Supabase publishable / anon key |
-| `DATABASE_URL` | Server secret | Supabase **Transaction Pooler** (`:6543`) connection string for runtime Drizzle queries (`prepare: false`) |
-| `DIRECT_DATABASE_URL` | Server secret | Supabase **Session Pooler** (`:5432`) connection string for `drizzle-kit` migrations only |
+| `DATABASE_URL` | Server secret | Supabase **Transaction Pooler** (`:6543`) URI for runtime Drizzle queries |
+| `DIRECT_DATABASE_URL` | Server secret | Supabase **Session Pooler** (`:5432`) URI for `drizzle-kit` migrations only |
 
-Optional Playwright E2E opt-in variables (never required for CI or core smoke tests):
-
-| Variable | Purpose |
-| --- | --- |
-| `PLAYWRIGHT_BASE_URL` | Target an already-running URL instead of starting Playwright's isolated server (`http://127.0.0.1:3100`) |
-| `E2E_PUBLIC_USERNAME` | Enables `tests/e2e/public-portfolio.spec.ts` against a published handle |
-| `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD` | Enables `tests/e2e/authenticated-dashboard.spec.ts` against a test account |
-
-### 3. Apply Migrations & Start Dev Server
+### 3. Migrate & Run
 
 ```bash
 pnpm db:migrate
 pnpm dev
 ```
 
-Visit `http://localhost:3000` (health check at `http://localhost:3000/api/health`).
+Open `http://localhost:3000` (health probe at `http://localhost:3000/api/health`).
 
 ---
 
@@ -117,44 +116,37 @@ Visit `http://localhost:3000` (health check at `http://localhost:3000/api/health
 ```bash
 pnpm typecheck          # TypeScript check (tsc --noEmit)
 pnpm lint               # ESLint check
-pnpm test               # All Vitest unit + PGlite integration tests (offline, zero DB needed)
-pnpm test:unit          # Unit tests only (tests/unit)
-pnpm test:integration   # Tenant-isolation & draft-safety PGlite integration tests (tests/integration)
+pnpm test               # 140+ Vitest unit & offline PGlite integration tests (no live DB needed)
+pnpm test:unit          # Unit tests only
+pnpm test:integration   # Tenant-isolation & draft-safety integration tests
 pnpm build              # Production Next.js build
-pnpm test:e2e           # Playwright E2E smoke tests (runs cleanly on isolated port 3100)
-pnpm db:generate        # Generate Drizzle SQL migrations from src/db/schema
-pnpm db:migrate         # Apply Drizzle SQL migrations via DIRECT_DATABASE_URL
+pnpm test:e2e           # Playwright E2E smoke tests (isolated port 3100)
+pnpm db:generate        # Generate Drizzle migrations from src/db/schema
+pnpm db:migrate         # Apply migrations via DIRECT_DATABASE_URL
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) automatically runs `next typegen`, `typecheck`, `lint`, `test`, `build`, and `test:e2e` on every push and PR to `main`.
+GitHub Actions (`.github/workflows/ci.yml`) runs `next typegen`, `typecheck`, `lint`, `test`, `build`, and `test:e2e` on every push and PR to `main`.
 
 ---
 
-## Vercel Hobby + Supabase Production Deployment Checklist
+<details>
+<summary><strong>Production Deployment Checklist (Vercel Hobby + Supabase Free Tier)</strong></summary>
 
-Follow these steps once to publish Folyn live at **$0/month**:
+### 1. Supabase Setup
+1. Create a Supabase project and run `pnpm db:migrate` against `DIRECT_DATABASE_URL`.
+2. Create a public Storage bucket named `portfolio-assets` (`2 MB` max file size, allowed types: `image/jpeg`, `image/png`, `image/webp`, `application/pdf`) and apply `src/db/sql/storage-policies.sql`.
+3. Under **Authentication -> URL Configuration**, set **Site URL** to `https://<your-domain>` and add `https://<your-domain>/auth/callback` (plus `http://localhost:3000/auth/callback` for local dev).
+4. *(Optional)* Connect a GitHub OAuth App pointing to `https://<your-project-ref>.supabase.co/auth/v1/callback`.
 
-### 1. Deploy to Vercel Hobby
-1. Go to [vercel.com/new](https://vercel.com/new) and import `jeremycayabyab/folyn` (Framework Preset: **Next.js**; `pnpm` is detected automatically).
-2. Add the **5 environment variables** in **Project Settings -> Environment Variables** (for Production & Preview):
-   - `NEXT_PUBLIC_APP_URL` = `https://<your-project>.vercel.app` (initially deploy once if needed to see the assigned domain, then update & redeploy)
-   - `NEXT_PUBLIC_SUPABASE_URL` = `https://<your-project-ref>.supabase.co`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = your Supabase publishable key
-   - `DATABASE_URL` = Supabase **Transaction Pooler** URI (port **`6543`**)
-   - `DIRECT_DATABASE_URL` = Supabase **Session Pooler** URI (port **`5432`**)
-3. Trigger a **Deploy** (and verify `vercel.json` registers the `GET /api/health` cron schedule `0 0 */4 * *` under **Project Settings -> Cron Jobs**).
+### 2. Vercel Hobby Setup
+1. Import `jeremycayabyab/folyn` at [vercel.com/new](https://vercel.com/new) (Framework: Next.js, package manager: `pnpm`).
+2. Add the 5 environment variables from `.env.example` (with `NEXT_PUBLIC_APP_URL` set to your live domain).
+3. Match **Project Settings -> Functions -> Function Region** (`sin1` in `vercel.json`) to your Supabase database region for low latency.
+4. Confirm `vercel.json` registers the `GET /api/health` cron (`0 0 */4 * *`) under **Project Settings -> Cron Jobs**.
 
-### 2. Configure Supabase Auth URLs for Production
-1. In the Supabase Dashboard, open **Authentication -> URL Configuration**:
-   - **Site URL:** `https://<your-project>.vercel.app`
-   - **Redirect URLs:** keep `http://localhost:3000/auth/callback` (local dev) and add:
-     - `https://<your-project>.vercel.app/auth/callback`
-     - `https://*-<your-vercel-scope>.vercel.app/auth/callback` *(optional, if you want Auth on Preview URLs)*
-2. **GitHub OAuth App (`folyn`):**
-   - Your GitHub OAuth callback URL points to Supabase (`https://<your-project-ref>.supabase.co/auth/v1/callback`), so existing GitHub OAuth works in production immediately. Optionally update the OAuth App's **Homepage URL** to `https://<your-project>.vercel.app`.
+### 3. Optional E2E Env Vars
+- `PLAYWRIGHT_BASE_URL` — run Playwright against a live URL instead of the local test server.
+- `E2E_PUBLIC_USERNAME` — enable `tests/e2e/public-portfolio.spec.ts` against a published handle.
+- `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD` — enable `tests/e2e/authenticated-dashboard.spec.ts`.
 
-### 3. Post-Deploy Live Smoke Checks
-- `GET https://<your-project>.vercel.app/api/health` -> returns `200` with `"status": "ok"` and `"database": "connected"`
-- Sign in on `/login` (Email + GitHub OAuth) -> redirects to `/dashboard` (or `/onboarding` for new users)
-- Visit a published `/u/[username]` -> portfolio renders cleanly, `GET /u/[username]/opengraph-image` returns a `1200x630` PNG card, and views/clicks increment on `/dashboard`
-- Visit `/u/admin` or `/u/unknown-handle-check` -> returns HTTP `404` (`Portfolio not found`)
+</details>
