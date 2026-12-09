@@ -76,7 +76,21 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
               </p>
 
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted font-mono text-xl font-semibold text-muted-foreground">
+                <div
+                  className={`flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border font-mono text-xl font-semibold ${
+                    profile.avatarUrl
+                      ? 'bg-muted text-muted-foreground'
+                      : 'border-transparent text-white shadow-xs'
+                  }`}
+                  style={
+                    profile.avatarUrl
+                      ? undefined
+                      : {
+                          background:
+                            'linear-gradient(135deg, var(--portfolio-accent), color-mix(in srgb, var(--portfolio-accent) 68%, #ffffff))',
+                        }
+                  }
+                >
                   {profile.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- Theme renders sanitized public avatar URLs
                     <img

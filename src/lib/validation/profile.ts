@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { AvailabilityStatus, ThemeKey } from '@/db/schema';
+import { getAvatarPresetById } from '@/lib/portfolio/avatar-presets';
 import { THEME_KEYS } from '@/lib/portfolio/themes';
 import { optionalHttpUrlSchema } from '@/lib/validation/common';
 
@@ -118,6 +119,15 @@ export interface PublishActionState {
 
 export const updateThemeSchema = z.object({
   themeKey: z.enum(THEME_KEYS),
+});
+
+export const selectAvatarPresetSchema = z.object({
+  presetId: z
+    .string()
+    .trim()
+    .refine((value) => getAvatarPresetById(value) !== null, {
+      message: 'Please select a valid built-in avatar.',
+    }),
 });
 
 export interface ThemeActionState {

@@ -35,6 +35,7 @@ export default async function DashboardProfilePage() {
         avatarUrl={tenant.avatarUrl}
         displayName={tenant.displayName}
         username={tenant.username}
+        accentColor={tenant.accentColor}
       />
 
       <ResumeUploadCard

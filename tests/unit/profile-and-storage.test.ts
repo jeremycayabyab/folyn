@@ -1,4 +1,11 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  AVATAR_PRESETS,
+  AVATAR_PRESET_CATEGORIES,
+  sanitizeAvatarUrl,
+} from '@/lib/portfolio/avatar-presets';
 import {
   buildUserAssetPath,
   detectImageMimeFromBytes,
@@ -13,6 +20,7 @@ import {
 } from '@/lib/supabase/storage';
 import { isSafeHttpUrl, isSafeLinkUrl, sanitizeUrl } from '@/lib/utils/url';
 import {
+  selectAvatarPresetSchema,
   updateProfileSchema,
   updateResumeUrlSchema,
 } from '@/lib/validation/profile';
@@ -324,5 +332,55 @@ describe('Storage image validation & path isolation', () => {
       updateResumeUrlSchema.safeParse({ resumeUrl: 'javascript:alert(1)' })
         .success,
     ).toBe(false);
+  });
+});
+
+describe('Built-in avatar presets', () => {
+  it('provides 6 presets per category (18 total) backed by SVG files in public/avatars', () => {
+    expect(AVATAR_PRESET_CATEGORIES).toHaveLength(3);
+    expect(AVATAR_PRESETS).toHaveLength(18);
+
+    const publicDir = path.resolve(__dirname, '../../public');
+    for (const category of AVATAR_PRESET_CATEGORIES) {
+      const items = AVATAR_PRESETS.filter((p) => p.category === category.key);
+      expect(items).toHaveLength(6);
+    }
+
+    for (const preset of AVATAR_PRESETS) {
+      const diskPath = path.join(publicDir, preset.path.replace(/^\//, ''));
+      expect(existsSync(diskPath), `Missing SVG file for ${preset.id}`).toBe(
+        true,
+      );
+    }
+  });
+
+  it('validates allowlisted preset IDs and sanitizes preset + external avatar URLs safely', () => {
+    expect(
+      selectAvatarPresetSchema.safeParse({ presetId: 'char-glasses' }).success,
+    ).toBe(true);
+    expect(
+      selectAvatarPresetSchema.safeParse({ presetId: 'geo-bento' }).success,
+    ).toBe(true);
+    expect(
+      selectAvatarPresetSchema.safeParse({ presetId: 'dev-branch' }).success,
+    ).toBe(true);
+    expect(
+      selectAvatarPresetSchema.safeParse({ presetId: '../secret' }).success,
+    ).toBe(false);
+    expect(
+      selectAvatarPresetSchema.safeParse({ presetId: 'unknown-preset' })
+        .success,
+    ).toBe(false);
+
+    expect(sanitizeAvatarUrl('/avatars/geo-orb.svg')).toBe(
+      '/avatars/geo-orb.svg',
+    );
+    expect(
+      sanitizeAvatarUrl('https://avatars.githubusercontent.com/u/1?v=4'),
+    ).toBe('https://avatars.githubusercontent.com/u/1?v=4');
+    expect(sanitizeAvatarUrl('/avatars/not-in-allowlist.svg')).toBeNull();
+    expect(sanitizeAvatarUrl('/demo/pulseapi-monitor.jpg')).toBeNull();
+    expect(sanitizeAvatarUrl('javascript:alert(1)')).toBeNull();
+    expect(sanitizeAvatarUrl('data:image/svg+xml,<svg/>')).toBeNull();
   });
 });

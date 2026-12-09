@@ -13,6 +13,7 @@ import {
   type TenantRow,
   type ThemeKey,
 } from '@/db/schema';
+import { sanitizeAvatarUrl } from '@/lib/portfolio/avatar-presets';
 import { resolveThemeKey } from '@/lib/portfolio/themes';
 import { sanitizeUrl } from '@/lib/utils/url';
 
@@ -203,7 +204,7 @@ export function buildPortfolioViewModel(
       headline: tenant.headline,
       bio: tenant.bio,
       location: tenant.location,
-      avatarUrl: tenant.avatarUrl ? sanitizeUrl(tenant.avatarUrl) : null,
+      avatarUrl: tenant.avatarUrl ? sanitizeAvatarUrl(tenant.avatarUrl) : null,
       resumeUrl: tenant.resumeUrl ? sanitizeUrl(tenant.resumeUrl) : null,
       contactEmail: tenant.contactEmail?.trim() || null,
       availabilityStatus,

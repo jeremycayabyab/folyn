@@ -98,7 +98,21 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
           <aside className="pt-8 pb-6 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:overflow-y-auto lg:border-r lg:py-10 lg:pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="space-y-5">
               <div className="flex items-center gap-4 lg:items-start">
-                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-muted text-lg font-semibold text-muted-foreground sm:size-20">
+                <div
+                  className={`flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border font-mono text-lg font-semibold sm:size-20 ${
+                    profile.avatarUrl
+                      ? 'bg-muted text-muted-foreground'
+                      : 'border-transparent text-white shadow-xs'
+                  }`}
+                  style={
+                    profile.avatarUrl
+                      ? undefined
+                      : {
+                          background:
+                            'linear-gradient(135deg, var(--portfolio-accent), color-mix(in srgb, var(--portfolio-accent) 68%, #ffffff))',
+                        }
+                  }
+                >
                   {profile.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- Theme renders sanitized public avatar URLs
                     <img

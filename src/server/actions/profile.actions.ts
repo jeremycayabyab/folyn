@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getAvatarPresetById } from '@/lib/portfolio/avatar-presets';
 import { getThemeName } from '@/lib/portfolio/themes';
 import {
   deleteOwnedAssetByPublicUrl,
@@ -13,6 +14,7 @@ import {
   getPublicResumePath,
 } from '@/lib/tenancy/resolver';
 import {
+  selectAvatarPresetSchema,
   togglePublishSchema,
   updateProfileSchema,
   updateResumeUrlSchema,
@@ -175,6 +177,50 @@ export async function removeAvatarAction(): Promise<ProfileActionState> {
 
   revalidateTenantPaths(tenant.username);
   return { success: 'Avatar removed.' };
+}
+
+export async function selectAvatarPresetAction(
+  _prevState: ProfileActionState,
+  formData: FormData,
+): Promise<ProfileActionState> {
+  const { user, tenant } = await requireOwnedTenant({
+    nextPath: '/dashboard/profile',
+  });
+
+  const parsed = selectAvatarPresetSchema.safeParse({
+    presetId: getFormString(formData, 'presetId'),
+  });
+  if (!parsed.success) {
+    return {
+      error:
+        parsed.error.issues[0]?.message ??
+        'Please select a valid built-in avatar.',
+    };
+  }
+
+  const preset = getAvatarPresetById(parsed.data.presetId);
+  if (!preset) {
+    return { error: 'Please select a valid built-in avatar.' };
+  }
+
+  const previousAvatarUrl = tenant.avatarUrl;
+  let updated;
+  try {
+    updated = await updateTenantAvatarUrl(tenant.id, user.id, preset.path);
+  } catch {
+    return { error: 'Could not update your avatar right now. Please try again.' };
+  }
+
+  if (!updated) {
+    return { error: 'Could not update your avatar right now. Please try again.' };
+  }
+
+  if (previousAvatarUrl && previousAvatarUrl !== preset.path) {
+    await deleteOwnedAssetByPublicUrl(user.id, previousAvatarUrl);
+  }
+
+  revalidateTenantPaths(tenant.username);
+  return { success: `Avatar updated to ${preset.label}.` };
 }
 
 export async function uploadResumeAction(
