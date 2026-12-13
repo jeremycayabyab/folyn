@@ -82,6 +82,7 @@ export async function signUpWithEmailAction(
   const parsed = signupSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
+    confirmPassword: formData.get('confirmPassword'),
   });
 
   if (!parsed.success) {

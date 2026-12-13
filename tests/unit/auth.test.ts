@@ -63,18 +63,30 @@ describe('Auth validation schemas', () => {
     ).toBe(false);
   });
 
-  it('enforces minimum password length on signup', () => {
+  it('enforces minimum password length and matching confirmation on signup', () => {
     expect(
       signupSchema.safeParse({
         email: 'dev@example.com',
         password: 'short',
+        confirmPassword: 'short',
       }).success,
     ).toBe(false);
+
+    const mismatch = signupSchema.safeParse({
+      email: 'dev@example.com',
+      password: 'strong-password-123',
+      confirmPassword: 'different-password-123',
+    });
+    expect(mismatch.success).toBe(false);
+    if (!mismatch.success) {
+      expect(mismatch.error.issues[0]?.message).toBe('Passwords do not match.');
+    }
 
     expect(
       signupSchema.safeParse({
         email: 'dev@example.com',
         password: 'strong-password-123',
+        confirmPassword: 'strong-password-123',
       }).success,
     ).toBe(true);
   });

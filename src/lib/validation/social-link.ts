@@ -31,17 +31,40 @@ export const socialLinkUrlSchema = z
   })
   .transform((val) => sanitizeUrl(val, { allowMailto: true }) ?? val);
 
-export const socialLinkFormSchema = z.object({
-  platform: z.enum(PLATFORM_VALUES, {
-    message: 'Select a valid platform.',
-  }),
-  label: z
-    .string()
-    .trim()
-    .min(1, 'Label is required.')
-    .max(80, 'Label must be 80 characters or fewer.'),
-  url: socialLinkUrlSchema,
-});
+export function getDefaultSocialPlatformLabel(
+  platform: SocialPlatform,
+): string {
+  return (
+    SOCIAL_PLATFORMS.find((item) => item.value === platform)?.label ?? 'Link'
+  );
+}
+
+export const socialLinkFormSchema = z
+  .object({
+    platform: z.enum(PLATFORM_VALUES, {
+      message: 'Select a valid platform.',
+    }),
+    label: z
+      .string()
+      .trim()
+      .max(80, 'Label must be 80 characters or fewer.')
+      .optional()
+      .default(''),
+    url: socialLinkUrlSchema,
+  })
+  .superRefine((data, ctx) => {
+    if (data.platform === 'custom' && data.label.length === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['label'],
+        message: 'Label is required for custom links.',
+      });
+    }
+  })
+  .transform((data) => ({
+    ...data,
+    label: data.label || getDefaultSocialPlatformLabel(data.platform),
+  }));
 
 export const socialLinkIdSchema = z.string().uuid('Invalid social link ID.');
 

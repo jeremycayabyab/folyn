@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { GitHubIcon } from '@/components/auth/GitHubIcon';
+import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -103,12 +104,23 @@ export function SignupForm() {
 
           <div className="space-y-1.5">
             <Label htmlFor="signup-password">Password</Label>
-            <Input
+            <PasswordInput
               id="signup-password"
               name="password"
-              type="password"
               autoComplete="new-password"
               placeholder="At least 8 characters"
+              minLength={8}
+              required
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="signup-confirm-password">Confirm password</Label>
+            <PasswordInput
+              id="signup-confirm-password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              placeholder="Re-enter your password"
               minLength={8}
               required
             />

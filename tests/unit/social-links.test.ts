@@ -23,6 +23,32 @@ describe('Social link validation', () => {
     ).toBe(true);
   });
 
+  it('defaults label to platform name when omitted, but requires label for custom links', () => {
+    const githubResult = socialLinkFormSchema.safeParse({
+      platform: 'github',
+      label: '',
+      url: 'https://github.com/alice',
+    });
+    expect(githubResult.success).toBe(true);
+    if (githubResult.success) {
+      expect(githubResult.data.label).toBe('GitHub');
+    }
+
+    const customMissing = socialLinkFormSchema.safeParse({
+      platform: 'custom',
+      label: '   ',
+      url: 'https://alice.dev/blog',
+    });
+    expect(customMissing.success).toBe(false);
+
+    const customValid = socialLinkFormSchema.safeParse({
+      platform: 'custom',
+      label: 'Personal Blog',
+      url: 'https://alice.dev/blog',
+    });
+    expect(customValid.success).toBe(true);
+  });
+
   it('blocks javascript:, data:, and invalid platforms', () => {
     expect(
       socialLinkFormSchema.safeParse({

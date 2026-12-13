@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { getDefaultSocialPlatformLabel } from '@/lib/validation/social-link';
 import {
   deleteSocialLinkAction,
   reorderSocialLinkAction,
@@ -51,6 +52,11 @@ export function SocialLinkItemCard({
   }
 
   const isMailto = link.url.startsWith('mailto:');
+  const platformLabel = getDefaultSocialPlatformLabel(link.platform);
+  const showPlatformBadge =
+    link.platform !== 'custom' &&
+    link.label.trim().toLowerCase() !== platformLabel.toLowerCase() &&
+    link.label.trim().toLowerCase() !== link.platform.toLowerCase();
 
   return (
     <Card>
@@ -58,9 +64,11 @@ export function SocialLinkItemCard({
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold tracking-tight">{link.label}</span>
-            <Badge variant="secondary" className="font-mono text-[11px] uppercase">
-              {link.platform}
-            </Badge>
+            {showPlatformBadge ? (
+              <Badge variant="secondary" className="text-[11px]">
+                {platformLabel}
+              </Badge>
+            ) : null}
           </div>
           <a
             href={link.url}

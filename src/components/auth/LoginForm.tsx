@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { GitHubIcon } from '@/components/auth/GitHubIcon';
+import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -100,10 +101,9 @@ export function LoginForm({ nextPath, callbackError }: LoginFormProps) {
 
           <div className="space-y-1.5">
             <Label htmlFor="login-password">Password</Label>
-            <Input
+            <PasswordInput
               id="login-password"
               name="password"
-              type="password"
               autoComplete="current-password"
               placeholder="••••••••"
               required

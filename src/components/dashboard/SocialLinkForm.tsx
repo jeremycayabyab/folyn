@@ -1,12 +1,13 @@
 'use client';
 
-import { useActionState, useRef } from 'react';
+import { useActionState, useRef, useState } from 'react';
 import { Loader2, Plus, Save, X } from 'lucide-react';
-import type { SocialLinkRow } from '@/db/schema';
+import type { SocialLinkRow, SocialPlatform } from '@/db/schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+  getDefaultSocialPlatformLabel,
   SOCIAL_PLATFORMS,
   type SocialLinkActionState,
 } from '@/lib/validation/social-link';
@@ -24,6 +25,20 @@ interface SocialLinkFormProps {
 
 const INITIAL_STATE: SocialLinkActionState = {};
 
+const PLATFORM_URL_PLACEHOLDERS: Record<SocialPlatform, string> = {
+  github: 'https://github.com/username',
+  linkedin: 'https://linkedin.com/in/username',
+  x: 'https://x.com/username',
+  website: 'https://yourwebsite.com',
+  email: 'mailto:you@example.com',
+  dribbble: 'https://dribbble.com/username',
+  behance: 'https://behance.net/username',
+  youtube: 'https://youtube.com/@handle',
+  devto: 'https://dev.to/username',
+  instagram: 'https://instagram.com/username',
+  custom: 'https://example.com',
+};
+
 export function SocialLinkForm({
   mode,
   initialLink,
@@ -31,6 +46,9 @@ export function SocialLinkForm({
   onSuccess,
 }: SocialLinkFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  const [platform, setPlatform] = useState<SocialPlatform>(
+    initialLink?.platform ?? 'github',
+  );
 
   const [state, formAction, isPending] = useActionState<
     SocialLinkActionState,
@@ -44,6 +62,7 @@ export function SocialLinkForm({
     if (result.success) {
       if (mode === 'create') {
         formRef.current?.reset();
+        setPlatform('github');
       } else {
         onSuccess?.();
       }
@@ -53,6 +72,15 @@ export function SocialLinkForm({
   }, INITIAL_STATE);
 
   const idPrefix = initialLink ? `link-${initialLink.id}` : 'new-link';
+  const defaultLabel = getDefaultSocialPlatformLabel(platform);
+  const isCustom = platform === 'custom';
+  const initialCustomLabel =
+    initialLink &&
+    initialLink.platform !== 'custom' &&
+    initialLink.label.trim().toLowerCase() ===
+      getDefaultSocialPlatformLabel(initialLink.platform).toLowerCase()
+      ? ''
+      : (initialLink?.label ?? '');
 
   return (
     <form ref={formRef} action={formAction} className="space-y-4">
@@ -84,7 +112,10 @@ export function SocialLinkForm({
           <select
             id={`${idPrefix}-platform`}
             name="platform"
-            defaultValue={initialLink?.platform ?? 'github'}
+            value={platform}
+            onChange={(event) =>
+              setPlatform(event.target.value as SocialPlatform)
+            }
             className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             {SOCIAL_PLATFORMS.map((item) => (
@@ -101,33 +132,37 @@ export function SocialLinkForm({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor={`${idPrefix}-label`}>Display Label</Label>
-          <Input
-            id={`${idPrefix}-label`}
-            name="label"
-            defaultValue={initialLink?.label ?? ''}
-            placeholder="GitHub"
-            maxLength={80}
-            required
-          />
-          {state.fieldErrors?.label ? (
-            <p className="text-xs text-destructive">
-              {state.fieldErrors.label}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="space-y-1.5">
           <Label htmlFor={`${idPrefix}-url`}>URL</Label>
           <Input
             id={`${idPrefix}-url`}
             name="url"
             defaultValue={initialLink?.url ?? ''}
-            placeholder="https://github.com/username"
+            placeholder={PLATFORM_URL_PLACEHOLDERS[platform]}
             required
           />
           {state.fieldErrors?.url ? (
             <p className="text-xs text-destructive">{state.fieldErrors.url}</p>
+          ) : null}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`${idPrefix}-label`}>
+            {isCustom ? 'Label' : 'Custom Label (optional)'}
+          </Label>
+          <Input
+            id={`${idPrefix}-label`}
+            name="label"
+            defaultValue={initialCustomLabel}
+            placeholder={
+              isCustom ? 'e.g. Blog, Portfolio' : `Defaults to ${defaultLabel}`
+            }
+            maxLength={80}
+            required={isCustom}
+          />
+          {state.fieldErrors?.label ? (
+            <p className="text-xs text-destructive">
+              {state.fieldErrors.label}
+            </p>
           ) : null}
         </div>
       </div>

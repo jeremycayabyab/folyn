@@ -1,11 +1,12 @@
 'use client';
 
-import { useActionState, useRef } from 'react';
+import { useActionState, useRef, useState } from 'react';
 import { Loader2, Plus, Save, X } from 'lucide-react';
 import type { SkillRow } from '@/db/schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils/cn';
 import type { SkillActionState } from '@/lib/validation/skill';
 import {
   createSkillAction,
@@ -23,8 +24,10 @@ const INITIAL_STATE: SkillActionState = {};
 const CATEGORY_SUGGESTIONS = [
   'Frontend',
   'Backend',
+  'Programming Languages',
   'Database',
-  'DevOps',
+  'DevOps & Cloud',
+  'Mobile',
   'Design',
   'Tools',
   'General',
@@ -37,6 +40,7 @@ export function SkillForm({
   onSuccess,
 }: SkillFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  const [category, setCategory] = useState(initialSkill?.category ?? '');
 
   const [state, formAction, isPending] = useActionState<
     SkillActionState,
@@ -50,6 +54,7 @@ export function SkillForm({
     if (result.success) {
       if (mode === 'create') {
         formRef.current?.reset();
+        setCategory('');
       } else {
         onSuccess?.();
       }
@@ -59,7 +64,6 @@ export function SkillForm({
   }, INITIAL_STATE);
 
   const idPrefix = initialSkill ? `skill-${initialSkill.id}` : 'new-skill';
-  const datalistId = `${idPrefix}-categories`;
 
   return (
     <form ref={formRef} action={formAction} className="space-y-4">
@@ -106,21 +110,42 @@ export function SkillForm({
           <Input
             id={`${idPrefix}-category`}
             name="category"
-            list={datalistId}
-            defaultValue={initialSkill?.category ?? 'General'}
-            placeholder="Frontend"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            placeholder="Choose below or type your own"
             maxLength={60}
           />
-          <datalist id={datalistId}>
-            {CATEGORY_SUGGESTIONS.map((cat) => (
-              <option key={cat} value={cat} />
-            ))}
-          </datalist>
           {state.fieldErrors?.category ? (
             <p className="text-xs text-destructive">
               {state.fieldErrors.category}
             </p>
           ) : null}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <p className="text-xs text-muted-foreground">Common categories</p>
+        <div className="flex flex-wrap gap-1.5">
+          {CATEGORY_SUGGESTIONS.map((suggestion) => {
+            const isSelected =
+              category.trim().toLowerCase() === suggestion.toLowerCase();
+            return (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => setCategory(suggestion)}
+                aria-pressed={isSelected}
+                className={cn(
+                  'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+                  isSelected
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-muted/40 text-muted-foreground hover:border-foreground/30 hover:text-foreground',
+                )}
+              >
+                {suggestion}
+              </button>
+            );
+          })}
         </div>
       </div>
 
