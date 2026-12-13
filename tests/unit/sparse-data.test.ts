@@ -178,7 +178,7 @@ describe('sparse-data formatting and resilient rendering', () => {
 
       expect(html).toContain('MC');
       expect(html).toContain('Solo Project');
-      expect(html).toContain('/u/new-builder/resume');
+      expect(html).not.toContain('/u/new-builder/resume');
       expect(html).toContain('Mar 2023');
       expect(html).toContain('Sep 2019');
       expect(html).not.toContain('Mar 2023 —');
@@ -193,7 +193,7 @@ describe('sparse-data formatting and resilient rendering', () => {
         },
       }),
     );
-    expect(draftSplitHtml).toContain('/dashboard/preview/resume');
+    expect(draftSplitHtml).not.toContain('/dashboard/preview/resume');
     expect(draftSplitHtml).not.toContain('/u/new-builder/resume');
 
     const resumeHtml = renderToStaticMarkup(

@@ -4,7 +4,6 @@ import {
   FileText,
   Mail,
   MapPin,
-  Printer,
   Star,
   Terminal,
 } from 'lucide-react';
@@ -14,10 +13,8 @@ import {
   formatDateRange,
   formatMonthYear,
   getInitials,
-  getPrintableResumeHref,
   getVisibleSections,
   groupSkillsByCategory,
-  hasPrintableResumeContent,
 } from '@/components/themes/format';
 import type { PortfolioViewModel } from '@/lib/portfolio/view-model';
 
@@ -39,8 +36,6 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
   const initials = getInitials(profile.displayName, portfolio.username);
   const groupedSkills = groupSkillsByCategory(skills);
   const visibleSections = getVisibleSections(portfolio);
-  const showPrintableResume = hasPrintableResumeContent(portfolio);
-  const printableResumeHref = getPrintableResumeHref(portfolio);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -153,7 +148,7 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
                 </p>
               ) : null}
 
-              {profile.resumeUrl || showPrintableResume || profile.contactEmail ? (
+              {profile.resumeUrl || profile.contactEmail ? (
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   {profile.resumeUrl ? (
                     <a
@@ -167,30 +162,6 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
                       <FileText className="size-3.5" />
                       ./resume.pdf
                     </a>
-                  ) : null}
-
-                  {showPrintableResume ? (
-                    <Link
-                      href={printableResumeHref}
-                      data-analytics-event="resume_click"
-                      className={
-                        profile.resumeUrl
-                          ? 'inline-flex items-center gap-1.5 rounded-md border bg-background px-3.5 py-2 font-mono text-xs font-medium transition-colors hover:bg-muted'
-                          : 'inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 font-mono text-xs font-medium text-white transition-opacity hover:opacity-90'
-                      }
-                      style={
-                        profile.resumeUrl
-                          ? undefined
-                          : { backgroundColor: 'var(--portfolio-accent)' }
-                      }
-                    >
-                      {profile.resumeUrl ? (
-                        <Printer className="size-3.5" />
-                      ) : (
-                        <FileText className="size-3.5" />
-                      )}
-                      {profile.resumeUrl ? './resume --print' : './resume'}
-                    </Link>
                   ) : null}
 
                   {profile.contactEmail ? (

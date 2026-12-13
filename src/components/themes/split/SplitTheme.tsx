@@ -6,7 +6,6 @@ import {
   FileText,
   Mail,
   MapPin,
-  Printer,
   Star,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -15,10 +14,8 @@ import {
   formatDateRange,
   formatMonthYear,
   getInitials,
-  getPrintableResumeHref,
   getVisibleSections,
   groupSkillsByCategory,
-  hasPrintableResumeContent,
 } from '@/components/themes/format';
 import {
   SplitSectionNav,
@@ -69,14 +66,8 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
       (section) => section.key === 'social_links' && section.visible,
     );
 
-  const showPrintableResume = hasPrintableResumeContent(portfolio);
-  const printableResumeHref = getPrintableResumeHref(portfolio);
-
   const hasSidebarActions = Boolean(
-    profile.resumeUrl ||
-      showPrintableResume ||
-      profile.contactEmail ||
-      showQuickSocialLinks,
+    profile.resumeUrl || profile.contactEmail || showQuickSocialLinks,
   );
 
   return (
@@ -183,7 +174,7 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
                   : 'hidden lg:mt-8 lg:block'
               }
             >
-              {profile.resumeUrl || showPrintableResume || profile.contactEmail ? (
+              {profile.resumeUrl || profile.contactEmail ? (
                 <div className="flex flex-wrap items-center gap-2.5">
                   {profile.resumeUrl ? (
                     <a
@@ -203,38 +194,6 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
                       />
                       <span>Download Resume</span>
                     </a>
-                  ) : null}
-
-                  {showPrintableResume ? (
-                    <Link
-                      href={printableResumeHref}
-                      data-analytics-event="resume_click"
-                      className={
-                        profile.resumeUrl
-                          ? 'inline-flex flex-1 items-center justify-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground sm:flex-initial lg:w-full'
-                          : 'inline-flex flex-1 items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted/70 sm:flex-initial lg:w-full'
-                      }
-                      style={
-                        profile.resumeUrl
-                          ? undefined
-                          : {
-                              borderColor:
-                                'color-mix(in srgb, var(--portfolio-accent) 45%, var(--border))',
-                            }
-                      }
-                    >
-                      {profile.resumeUrl ? (
-                        <Printer className="size-4 shrink-0" />
-                      ) : (
-                        <FileText
-                          className="size-4 shrink-0"
-                          style={{ color: 'var(--portfolio-accent)' }}
-                        />
-                      )}
-                      <span>
-                        {profile.resumeUrl ? 'Printable Resume' : 'View Resume'}
-                      </span>
-                    </Link>
                   ) : null}
 
                   {profile.contactEmail ? (
