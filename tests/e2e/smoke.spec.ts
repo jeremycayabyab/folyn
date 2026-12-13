@@ -49,7 +49,7 @@ test.describe('Core smoke tests (no external credentials required)', () => {
   }) => {
     await page.goto('/login');
     await expect(page.getByLabel('Email')).toBeVisible();
-    await expect(page.getByLabel('Password')).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Create one' }).click();
@@ -58,7 +58,10 @@ test.describe('Core smoke tests (no external credentials required)', () => {
       page.getByRole('heading', { name: 'Create your Folyn account' }),
     ).toBeVisible();
     await expect(page.getByLabel('Email')).toBeVisible();
-    await expect(page.getByLabel('Password')).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+    await expect(
+      page.getByLabel('Confirm password', { exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Create account' }),
     ).toBeVisible();

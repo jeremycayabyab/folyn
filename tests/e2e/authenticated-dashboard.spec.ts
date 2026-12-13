@@ -15,7 +15,7 @@ test.describe('Authenticated dashboard E2E (opt-in via E2E_TEST_EMAIL / E2E_TEST
 
     await page.goto('/login');
     await page.getByLabel('Email').fill(testEmail as string);
-    await page.getByLabel('Password').fill(testPassword as string);
+    await page.getByLabel('Password', { exact: true }).fill(testPassword as string);
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await page.waitForURL(/\/(dashboard|onboarding)/, { timeout: 20_000 });

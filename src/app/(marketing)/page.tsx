@@ -126,7 +126,7 @@ export default function MarketingHomePage() {
               </Link>
             </Button>
             <Button variant="outline" size="lg" asChild>
-              <Link href="/u/alexrivera">View live demo</Link>
+              <Link href="/u/alexrivera" prefetch={false}>View live demo</Link>
             </Button>
             <Button variant="ghost" size="lg" asChild>
               <a href="#themes">Explore themes</a>
@@ -245,7 +245,11 @@ export default function MarketingHomePage() {
             <span>Folyn — Build and share your portfolio with confidence.</span>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/u/alexrivera" className="hover:text-foreground">
+            <Link
+              href="/u/alexrivera"
+              prefetch={false}
+              className="hover:text-foreground"
+            >
               Live demo
             </Link>
             <a href="#themes" className="hover:text-foreground">
