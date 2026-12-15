@@ -12,6 +12,7 @@ import {
   formatAvailabilityLabel,
   formatDateRange,
   formatMonthYear,
+  formatSocialLinkSubtitle,
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
@@ -594,12 +595,12 @@ export function TerminalTheme({ portfolio }: TerminalThemeProps) {
                                 data-analytics-target-id={link.id}
                                 className="flex items-center justify-between rounded-lg border bg-background/70 px-3.5 py-2.5 font-mono text-xs transition-colors hover:bg-muted/60"
                               >
-                                <div className="min-w-0">
+                                <div className="min-w-0 pr-2">
                                   <p className="truncate font-semibold text-foreground">
                                     {link.label}
                                   </p>
-                                  <p className="text-[11px] text-muted-foreground uppercase">
-                                    {link.platform}
+                                  <p className="truncate text-[11px] text-muted-foreground">
+                                    {formatSocialLinkSubtitle(link.url)}
                                   </p>
                                 </div>
                                 {!isMailto ? (

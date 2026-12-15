@@ -135,3 +135,24 @@ export function getPrintableResumeHref(portfolio: PortfolioViewModel): string {
     ? `/u/${portfolio.username}/resume`
     : '/dashboard/preview/resume';
 }
+
+/**
+ * Formats a social link URL into a clean, readable subtitle (e.g.
+ * `github.com/alexrivera` or `you@example.com`) instead of repeating
+ * raw platform keys like `GITHUB` or `CUSTOM`.
+ */
+export function formatSocialLinkSubtitle(url: string): string {
+  const trimmed = url.trim();
+  if (trimmed.toLowerCase().startsWith('mailto:')) {
+    return trimmed.slice('mailto:'.length).trim();
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./i, '');
+    const path = parsed.pathname.replace(/\/+$/, '');
+    return path ? `${host}${path}` : host;
+  } catch {
+    return trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  }
+}

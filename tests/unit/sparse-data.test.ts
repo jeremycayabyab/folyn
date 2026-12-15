@@ -3,7 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PrintableResume } from '@/components/portfolio/PrintableResume';
 import { ThemeRenderer } from '@/components/themes/ThemeRenderer';
-import { formatDateRange, getInitials } from '@/components/themes/format';
+import {
+  formatDateRange,
+  formatSocialLinkSubtitle,
+  getInitials,
+} from '@/components/themes/format';
 import { THEME_KEYS } from '@/lib/portfolio/themes';
 import type { PortfolioViewModel } from '@/lib/portfolio/view-model';
 
@@ -142,6 +146,21 @@ describe('sparse-data formatting and resilient rendering', () => {
     expect(getInitials('Slim', 'slimshady')).toBe('SL');
     expect(getInitials('🚀', 'new-builder')).toBe('NE');
     expect(getInitials('', '---')).toBe('FL');
+  });
+
+  it('formats social link subtitles cleanly from URLs and mailto links', () => {
+    expect(formatSocialLinkSubtitle('https://www.github.com/alexrivera/')).toBe(
+      'github.com/alexrivera',
+    );
+    expect(
+      formatSocialLinkSubtitle('https://linkedin.com/in/alex-rivera'),
+    ).toBe('linkedin.com/in/alex-rivera');
+    expect(formatSocialLinkSubtitle('mailto:alex@example.com')).toBe(
+      'alex@example.com',
+    );
+    expect(formatSocialLinkSubtitle('https://alexrivera.dev/')).toBe(
+      'alexrivera.dev',
+    );
   });
 
   it('renders all themes cleanly when a brand-new user has zero sections and blank profile fields', () => {

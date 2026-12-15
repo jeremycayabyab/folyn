@@ -16,6 +16,7 @@ import {
   formatAvailabilityLabel,
   formatDateRange,
   formatMonthYear,
+  formatSocialLinkSubtitle,
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
@@ -659,10 +660,10 @@ export function BentoTheme({ portfolio }: BentoThemeProps) {
                             data-analytics-target-id={link.id}
                             className="flex items-center justify-between rounded-2xl border bg-card px-4 py-3.5 text-sm font-medium shadow-xs transition-colors hover:bg-muted/60"
                           >
-                            <div className="min-w-0">
+                            <div className="min-w-0 pr-2">
                               <p className="truncate">{link.label}</p>
-                              <p className="font-mono text-[11px] text-muted-foreground uppercase">
-                                {link.platform}
+                              <p className="truncate text-xs font-normal text-muted-foreground">
+                                {formatSocialLinkSubtitle(link.url)}
                               </p>
                             </div>
                             {!isMailto ? (

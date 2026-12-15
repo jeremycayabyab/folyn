@@ -13,6 +13,7 @@ import {
   formatAvailabilityLabel,
   formatDateRange,
   formatMonthYear,
+  formatSocialLinkSubtitle,
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
@@ -677,12 +678,12 @@ export function SplitTheme({ portfolio }: SplitThemeProps) {
                                 data-analytics-target-id={link.id}
                                 className="flex items-center justify-between rounded-xl border bg-card/70 px-4 py-3 text-sm transition-colors hover:border-foreground/25 hover:bg-card"
                               >
-                                <div className="min-w-0">
+                                <div className="min-w-0 pr-2">
                                   <p className="truncate font-medium text-foreground">
                                     {link.label}
                                   </p>
-                                  <p className="text-xs text-muted-foreground capitalize">
-                                    {link.platform}
+                                  <p className="truncate text-xs text-muted-foreground">
+                                    {formatSocialLinkSubtitle(link.url)}
                                   </p>
                                 </div>
                                 {isMailto ? (
