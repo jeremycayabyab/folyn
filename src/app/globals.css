@@ -87,6 +87,13 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  [role='tab']:focus-visible,
+  summary:focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
 }
 
 @page {
