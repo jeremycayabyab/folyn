@@ -13,6 +13,7 @@ import {
   importGitHubProjects,
   listImportedGitHubRepoIdsByTenant,
 } from '@/server/repositories/projects.repo';
+import { checkSectionItemLimit } from '@/server/repositories/section-limits';
 
 const ROUTE = '/dashboard/projects';
 
@@ -68,6 +69,23 @@ export async function importGitHubReposAction(
         parsed.error.issues[0]?.message ??
         'Please select valid repositories to import.',
     };
+  }
+
+  const existingImported = new Set(
+    await listImportedGitHubRepoIdsByTenant(tenant.id),
+  );
+  const newRepoCount = parsed.data.filter(
+    (repo) => !existingImported.has(repo.githubRepoId),
+  ).length;
+  if (newRepoCount > 0) {
+    const limitCheck = await checkSectionItemLimit(
+      tenant.id,
+      'projects',
+      newRepoCount,
+    );
+    if (!limitCheck.allowed) {
+      return { error: limitCheck.error };
+    }
   }
 
   const { importedCount, skippedCount } = await importGitHubProjects(

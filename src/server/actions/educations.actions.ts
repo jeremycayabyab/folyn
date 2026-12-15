@@ -20,6 +20,7 @@ import {
   reorderEducation,
   updateEducation,
 } from '@/server/repositories/educations.repo';
+import { checkSectionItemLimit } from '@/server/repositories/section-limits';
 
 const ROUTE = '/dashboard/education';
 
@@ -79,6 +80,11 @@ export async function createEducationAction(
   const parsed = parseEducationFormData(formData);
   if (!parsed.ok) {
     return parsed.state;
+  }
+
+  const limitCheck = await checkSectionItemLimit(tenant.id, 'educations');
+  if (!limitCheck.allowed) {
+    return { error: limitCheck.error };
   }
 
   await createEducation(tenant.id, parsed.data);

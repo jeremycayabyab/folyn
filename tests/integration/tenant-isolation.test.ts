@@ -41,6 +41,10 @@ import {
   type ProjectMutationInput,
 } from '@/server/repositories/projects.repo';
 import {
+  checkSectionItemLimit,
+  SECTION_ITEM_LIMITS,
+} from '@/server/repositories/section-limits';
+import {
   createSkill,
   deleteSkill,
   listSkillsByTenant,
@@ -531,6 +535,37 @@ describe('Tenant isolation — analytics', () => {
       certifications: 0,
       skills: 0,
       socialLinks: 0,
+    });
+  });
+
+  it('enforces per-tenant section item limits independently per tenant', async () => {
+    const db = getTestDb();
+    await createProject(tenantA.id, PROJECT_INPUT, db);
+
+    const allowedOne = await checkSectionItemLimit(tenantA.id, 'projects', 1, db);
+    expect(allowedOne).toEqual({
+      allowed: true,
+      remaining: SECTION_ITEM_LIMITS.projects - 1,
+    });
+
+    const overLimit = await checkSectionItemLimit(
+      tenantA.id,
+      'projects',
+      SECTION_ITEM_LIMITS.projects,
+      db,
+    );
+    expect(overLimit.allowed).toBe(false);
+
+    // Tenant B still has its full independent quota
+    const tenantBFull = await checkSectionItemLimit(
+      tenantB.id,
+      'projects',
+      SECTION_ITEM_LIMITS.projects,
+      db,
+    );
+    expect(tenantBFull).toEqual({
+      allowed: true,
+      remaining: SECTION_ITEM_LIMITS.projects,
     });
   });
 });

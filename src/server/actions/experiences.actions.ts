@@ -20,6 +20,7 @@ import {
   reorderExperience,
   updateExperience,
 } from '@/server/repositories/experiences.repo';
+import { checkSectionItemLimit } from '@/server/repositories/section-limits';
 
 const ROUTE = '/dashboard/experiences';
 
@@ -81,6 +82,11 @@ export async function createExperienceAction(
   const parsed = parseExperienceFormData(formData);
   if (!parsed.ok) {
     return parsed.state;
+  }
+
+  const limitCheck = await checkSectionItemLimit(tenant.id, 'experiences');
+  if (!limitCheck.allowed) {
+    return { error: limitCheck.error };
   }
 
   await createExperience(tenant.id, parsed.data);

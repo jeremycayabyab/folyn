@@ -1,10 +1,10 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { getSupabasePublicEnv } from '@/lib/env';
+import { getSiteUrl, getSupabasePublicEnv } from '@/lib/env';
 import { resolveVerifiedSessionUser } from '@/lib/supabase/session-user';
 
 /**
- * Refreshes the Supabase auth session on incoming requests and syncs cookies.
+ * Refreshes the Supabase auth session on incoming requests and syncs `httpOnly` cookies.
  */
 export async function updateSupabaseSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -12,6 +12,7 @@ export async function updateSupabaseSession(request: NextRequest) {
   });
 
   const { url, publishableKey } = getSupabasePublicEnv();
+  const isHttps = getSiteUrl().protocol === 'https:';
 
   const supabase = createServerClient(url, publishableKey, {
     cookies: {
@@ -26,7 +27,12 @@ export async function updateSupabaseSession(request: NextRequest) {
           request,
         });
         for (const { name, value, options } of cookiesToSet) {
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, {
+            ...options,
+            httpOnly: true,
+            sameSite: options?.sameSite ?? 'lax',
+            secure: isHttps,
+          });
         }
       },
     },

@@ -26,6 +26,7 @@ import {
   toggleProjectFeatured,
   updateProject,
 } from '@/server/repositories/projects.repo';
+import { checkSectionItemLimit } from '@/server/repositories/section-limits';
 
 function revalidateProjectPaths(username: string): void {
   revalidatePath('/dashboard');
@@ -102,6 +103,11 @@ export async function createProjectAction(
   const parsed = parseProjectFormData(formData);
   if (!parsed.ok) {
     return parsed.state;
+  }
+
+  const limitCheck = await checkSectionItemLimit(tenant.id, 'projects');
+  if (!limitCheck.allowed) {
+    return { error: limitCheck.error };
   }
 
   let imageUrl = parsed.data.imageUrl;

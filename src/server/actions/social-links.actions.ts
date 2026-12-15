@@ -20,6 +20,7 @@ import {
   reorderSocialLink,
   updateSocialLink,
 } from '@/server/repositories/social-links.repo';
+import { checkSectionItemLimit } from '@/server/repositories/section-limits';
 
 const ROUTE = '/dashboard/links';
 
@@ -65,6 +66,11 @@ export async function createSocialLinkAction(
   const parsed = parseSocialLinkFormData(formData);
   if (!parsed.ok) {
     return parsed.state;
+  }
+
+  const limitCheck = await checkSectionItemLimit(tenant.id, 'socialLinks');
+  if (!limitCheck.allowed) {
+    return { error: limitCheck.error };
   }
 
   await createSocialLink(tenant.id, parsed.data);

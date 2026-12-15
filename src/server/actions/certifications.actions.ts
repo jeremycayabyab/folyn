@@ -20,6 +20,7 @@ import {
   reorderCertification,
   updateCertification,
 } from '@/server/repositories/certifications.repo';
+import { checkSectionItemLimit } from '@/server/repositories/section-limits';
 
 const ROUTE = '/dashboard/certifications';
 
@@ -74,6 +75,11 @@ export async function createCertificationAction(
   const parsed = parseCertificationFormData(formData);
   if (!parsed.ok) {
     return parsed.state;
+  }
+
+  const limitCheck = await checkSectionItemLimit(tenant.id, 'certifications');
+  if (!limitCheck.allowed) {
+    return { error: limitCheck.error };
   }
 
   await createCertification(tenant.id, parsed.data);

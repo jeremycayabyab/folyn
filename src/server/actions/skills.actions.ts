@@ -20,6 +20,7 @@ import {
   reorderSkill,
   updateSkill,
 } from '@/server/repositories/skills.repo';
+import { checkSectionItemLimit } from '@/server/repositories/section-limits';
 import { parsePostgresUniqueViolation } from '@/server/repositories/tenants.repo';
 
 const ROUTE = '/dashboard/skills';
@@ -64,6 +65,11 @@ export async function createSkillAction(
   const parsed = parseSkillFormData(formData);
   if (!parsed.ok) {
     return parsed.state;
+  }
+
+  const limitCheck = await checkSectionItemLimit(tenant.id, 'skills');
+  if (!limitCheck.allowed) {
+    return { error: limitCheck.error };
   }
 
   try {
